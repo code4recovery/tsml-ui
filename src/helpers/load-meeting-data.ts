@@ -435,6 +435,7 @@ export function loadMeetingData(
         district,
         formatted_address,
         group,
+        group_id,
         group_notes,
         location,
         location_notes,

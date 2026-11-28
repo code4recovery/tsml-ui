@@ -79,7 +79,7 @@ describe('loadMeetingData', () => {
         name: 'Test Meeting',
         regions: ['Anytown'],
         search:
-          '123 main st, anytown, ok, usa\ttest group\ttest meeting\tanytown',
+          '123 main st, anytown, ok, usa\ttest group\t123\ttest meeting\tanytown',
         slug: 'test-meeting',
         types: ['in-person', 'active'],
       })
