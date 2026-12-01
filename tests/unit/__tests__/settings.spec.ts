@@ -83,7 +83,7 @@ describe('settings', () => {
   });
 
   it('falls back to english when navigator.language is unsupported', () => {
-    languageGetter.mockReturnValue('de');
+    languageGetter.mockReturnValue('zz');
     const { result } = renderSettings();
     expect(result.current.settings.language).toBe('en');
   });
