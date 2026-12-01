@@ -122,8 +122,9 @@ export default function Meeting() {
         })
       : undefined;
 
+  const has_group_id = Boolean(meeting.group_id);
   const group_id_url =
-    meeting.group_id !== undefined && settings.group_id_link_pattern
+    has_group_id && settings.group_id_link_pattern
       ? i18n(settings.group_id_link_pattern, {
           group_id: encodeURIComponent(String(meeting.group_id)),
         })
@@ -283,6 +284,13 @@ export default function Meeting() {
     groupWeekdays.splice(0, 1);
   }
 
+  const has_distinct_group_name = Boolean(
+    meeting.group &&
+    meeting.group
+      .toLocaleLowerCase()
+      .localeCompare(meeting.name.toLocaleLowerCase())
+  );
+
   return (
     <div css={meetingCss}>
       <h1 id="tsml-title" tabIndex={-1}>
@@ -405,10 +413,6 @@ export default function Meeting() {
                     settings.calendar_enabled && (
                       <CalendarButton meeting={meeting} />
                     )}
-                  {!meeting.group &&
-                    contactButtons.map((button, index) => (
-                      <Button {...button} key={index} />
-                    ))}
                 </>
               )}
             </div>
@@ -427,46 +431,43 @@ export default function Meeting() {
                 {formatWeekdays(locationWeekdays, meeting.slug)}
               </div>
             )}
-            {meeting.group &&
-              (meeting.group
-                .toLocaleLowerCase()
-                .localeCompare(meeting.name.toLocaleLowerCase()) ||
-                meeting.district ||
-                meeting.group_notes ||
-                meeting.group_id !== undefined ||
-                !!groupWeekdays.length ||
-                !!contactButtons.length) && (
-                <div>
-                  <h2>{meeting.group}</h2>
-                  {meeting.group_id !== undefined && (
-                    <p css={groupIdCss}>
-                      {group_id_url ? (
-                        <Button
-                          href={group_id_url}
-                          icon="badge"
-                          text={`${strings.group_id}: ${meeting.group_id}`}
-                        />
-                      ) : (
-                        <>
-                          <Icon icon="badge" />
-                          <span>
-                            {strings.group_id}: {meeting.group_id}
-                          </span>
-                        </>
-                      )}
-                    </p>
-                  )}
-                  {meeting.district && <p>{meeting.district}</p>}
-                  {meeting.group_notes && (
-                    <Paragraphs text={meeting.group_notes} />
-                  )}
-                  {contactButtons.map((button, index) => (
-                    <Button {...button} key={index} />
-                  ))}
+            {(has_distinct_group_name ||
+              meeting.district ||
+              meeting.group_notes ||
+              has_group_id ||
+              !!groupWeekdays.length ||
+              !!contactButtons.length) && (
+              <div>
+                {has_distinct_group_name && <h2>{meeting.group}</h2>}
+                {has_group_id && (
+                  <p css={groupIdCss}>
+                    {group_id_url ? (
+                      <Button
+                        href={group_id_url}
+                        icon="badge"
+                        text={`${strings.group_id}: ${meeting.group_id}`}
+                      />
+                    ) : (
+                      <>
+                        <Icon icon="badge" />
+                        <span>
+                          {strings.group_id}: {meeting.group_id}
+                        </span>
+                      </>
+                    )}
+                  </p>
+                )}
+                {meeting.district && <p>{meeting.district}</p>}
+                {meeting.group_notes && (
+                  <Paragraphs text={meeting.group_notes} />
+                )}
+                {contactButtons.map((button, index) => (
+                  <Button {...button} key={index} />
+                ))}
 
-                  {formatWeekdays(groupWeekdays, meeting.slug)}
-                </div>
-              )}
+                {formatWeekdays(groupWeekdays, meeting.slug)}
+              </div>
+            )}
             {(meeting.updated || feedback_url || meeting.entity) && (
               <div>
                 {meeting.entity && (

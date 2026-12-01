@@ -74,6 +74,7 @@ vi.mock('../../../src/hooks', async () => {
 describe('<Meeting />', () => {
   beforeEach(() => {
     window.URL.createObjectURL = vi.fn();
+    Object.assign(mockMeeting, { group: 'Test Group', group_id: 123 });
   });
 
   it('renders with clickable buttons', () => {
@@ -117,6 +118,109 @@ describe('<Meeting />', () => {
 
     const group_notes = getAllByText(mockMeeting.group_notes!.split('\n')[0]);
     expect(group_notes[0]).toBeVisible();
+  });
+
+  it('does not render a group heading when it matches the meeting name', () => {
+    Object.assign(mockMeeting, { group: mockMeeting.name });
+
+    const { container } = render(
+      <MemoryRouter>
+        <SettingsProvider>
+          <Meeting />
+        </SettingsProvider>
+      </MemoryRouter>
+    );
+
+    expect(
+      Array.from(container.querySelectorAll('h2')).filter(
+        heading => heading.textContent === mockMeeting.name
+      )
+    ).toHaveLength(0);
+  });
+
+  it('renders the group ID when the group is undefined', () => {
+    Object.assign(mockMeeting, { group: undefined });
+
+    const { getAllByText } = render(
+      <MemoryRouter>
+        <SettingsProvider>
+          <Meeting />
+        </SettingsProvider>
+      </MemoryRouter>
+    );
+
+    getAllByText(`${en.group_id}: ${mockMeeting.group_id}`).forEach(groupId => {
+      expect(groupId).toBeVisible();
+    });
+  });
+
+  it('shows contact buttons with the group ID when the group is undefined', () => {
+    Object.assign(mockMeeting, { group: undefined });
+
+    const { container } = render(
+      <MemoryRouter>
+        <SettingsProvider>
+          <Meeting />
+        </SettingsProvider>
+      </MemoryRouter>
+    );
+
+    const groupId = Array.from(container.querySelectorAll('span')).find(
+      span => span.textContent === `${en.group_id}: ${mockMeeting.group_id}`
+    );
+    const venmoLink = container.querySelector(
+      'a[href="https://venmo.com/test"]'
+    );
+
+    expect(groupId).toBeDefined();
+    expect(venmoLink).not.toBeNull();
+    expect(
+      container.querySelectorAll('a[href="https://venmo.com/test"]')
+    ).toHaveLength(1);
+    expect(
+      groupId!.compareDocumentPosition(venmoLink!) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+  });
+
+  it('renders contact buttons in the group section without a group or group ID', () => {
+    Object.assign(mockMeeting, { group: undefined, group_id: undefined });
+
+    const { container } = render(
+      <MemoryRouter>
+        <SettingsProvider>
+          <Meeting />
+        </SettingsProvider>
+      </MemoryRouter>
+    );
+
+    const locationHeading = Array.from(container.querySelectorAll('h2')).find(
+      heading => heading.textContent === mockMeeting.location
+    );
+    const venmoLink = container.querySelector(
+      'a[href="https://venmo.com/test"]'
+    );
+
+    expect(locationHeading).not.toBeUndefined();
+    expect(venmoLink).not.toBeNull();
+    expect(
+      locationHeading!.compareDocumentPosition(venmoLink!) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+  });
+
+  it('does not render a group ID of zero', () => {
+    Object.assign(mockMeeting, { group: undefined, group_id: 0 });
+
+    const { queryByText } = render(
+      <MemoryRouter>
+        <SettingsProvider>
+          <Meeting />
+        </SettingsProvider>
+      </MemoryRouter>
+    );
+
+    expect(queryByText(`${en.group_id}: 0`)).not.toBeInTheDocument();
   });
 
   it('links the group ID when a link pattern is configured', () => {
