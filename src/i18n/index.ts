@@ -3,6 +3,7 @@ export * from './de';
 export * from './es';
 export * from './fr';
 export * from './ja';
+export * from './lv';
 export * from './nl';
 export * from './pt';
 export * from './sk';

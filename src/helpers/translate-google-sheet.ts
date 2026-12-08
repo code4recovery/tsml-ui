@@ -1,6 +1,6 @@
 import { DateTime } from 'luxon';
 
-import { en, de, es, fr, ja, sk, sv } from '../i18n';
+import { en, de, es, fr, ja, lv, sk, sv } from '../i18n';
 
 import { formatSlug } from './format-slug';
 
@@ -42,6 +42,7 @@ export function translateGoogleSheet(
     validTypes[es.types[key as keyof Translation['types']]] = key;
     validTypes[fr.types[key as keyof Translation['types']]] = key;
     validTypes[ja.types[key as keyof Translation['types']]] = key;
+    validTypes[lv.types[key as keyof Translation['types']]] = key;
     validTypes[sv.types[key as keyof Translation['types']]] = key;
     validTypes[sk.types[key as keyof Translation['types']]] = key;
   });
@@ -52,6 +53,7 @@ export function translateGoogleSheet(
     validDays[es.days[key as keyof Translation['days']]] = index;
     validDays[fr.days[key as keyof Translation['days']]] = index;
     validDays[ja.days[key as keyof Translation['days']]] = index;
+    validDays[lv.days[key as keyof Translation['days']]] = index;
     validDays[sv.days[key as keyof Translation['days']]] = index;
     validDays[sk.days[key as keyof Translation['days']]] = index;
   });
