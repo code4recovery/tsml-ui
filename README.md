@@ -144,6 +144,83 @@ var tsml_react_config = {
 
 Supported values: `en`, `es`, `fr`, `ja`, `nl`, `pt`, `sk`, `sv`, `th`.
 
+### Meeting language filtering
+
+TSML UI provides a dedicated language filter based on the meeting language codes defined by `@code4recovery/spec`.
+
+The language dropdown is displayed automatically when language metadata provides a meaningful way to distinguish between meetings. It is hidden when no language information is available or when all meetings have identical language classifications, unless a language has been explicitly selected.
+
+When the dedicated language filter is displayed, language options are normally removed from the meeting type dropdown to avoid duplication. Previously selected language-based meeting types remain available so that existing URLs continue to work and their selections can be cleared independently.
+
+#### Filtering behaviour
+
+- Selecting multiple languages returns meetings matching any of the selected languages (OR).
+- Language selections are combined with other filters using AND.
+- Meetings tagged with multiple selected languages appear only once in the results.
+- Meetings without language metadata are not assumed to be English-speaking.
+- Language metadata remains available in individual meeting details.
+- Languages associated exclusively with inactive meetings are not offered as filter options.
+
+#### Configuration
+
+The language filter is enabled by default:
+
+```javascript
+const tsml_react_config = {
+  filters: ['region', 'weekday', 'time', 'type', 'language'],
+};
+```
+
+The filter can be repositioned by changing the order of the `filters` array:
+
+```javascript
+const tsml_react_config = {
+  filters: ['region', 'language', 'weekday', 'time', 'type'],
+};
+```
+
+To disable the dedicated language filter, omit `language` from the array:
+
+```javascript
+const tsml_react_config = {
+  filters: ['region', 'weekday', 'time', 'type'],
+};
+```
+
+When disabled, language options remain available through the existing meeting type filter.
+
+#### Default language selections
+
+One or more default meeting languages may be configured using their specification codes:
+
+```javascript
+const tsml_react_config = {
+  defaults: {
+    language: ['EN', 'S'],
+  },
+};
+```
+
+This example initially displays meetings tagged as English or Spanish. Visitors can modify or clear the default selection.
+
+Meeting language filtering is independent of the application's interface language setting.
+
+#### URL parameters
+
+Language selections can be shared using the `language` URL parameter. Values use stable meeting language codes rather than translated language names.
+
+| Parameter                | Behaviour                                                   |
+| ------------------------ | ----------------------------------------------------------- |
+| `language=EN`            | English-speaking meetings                                   |
+| `language=S`             | Spanish-speaking meetings                                   |
+| `language=EN/S`          | English or Spanish-speaking meetings                        |
+| `language=FR&type=women` | French-speaking women's meetings in the English interface   |
+| `language=`              | Explicitly clears the configured default language selection |
+
+Existing type-based language URLs, such as `type=spanish`, continue to be supported.
+
+No changes to existing meeting feeds are required. The language filter uses the language codes already supplied within the meeting `types` array.
+
 ### Disable Add to Calendar button
 
 You can disable the add to calendar button if needed.

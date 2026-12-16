@@ -9,10 +9,16 @@ export function formatUrl(
   const path = input.meeting ?? '';
   delete input.meeting;
 
-  // region, time, type, and weekday
+  // region, time, type, weekday, and language
   settings.filters
     .filter(filter => typeof input[filter] !== 'undefined')
-    .filter(filter => input[filter]?.length)
+    .filter(
+      filter =>
+        input[filter]?.length ||
+        (filter === 'language' &&
+          input.language?.length === 0 &&
+          settings.defaults.language?.length > 0)
+    )
     .forEach(filter => {
       // @ts-expect-error TODO
       query[filter] = input[filter].join('/');

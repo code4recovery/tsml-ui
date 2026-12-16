@@ -24,6 +24,7 @@ export type Data = {
     distance: boolean;
     geolocation: boolean;
     inactive: boolean;
+    language: boolean;
     location: boolean;
     region: boolean;
     sharing: boolean;
@@ -33,6 +34,7 @@ export type Data = {
   };
   indexes: {
     distance: Index[];
+    language: Index[];
     region: Index[];
     time: Index[];
     type: Index[];
@@ -49,6 +51,7 @@ const defaultData: Data = {
     distance: false,
     geolocation: false,
     inactive: false,
+    language: false,
     location: false,
     region: false,
     sharing: false,
@@ -58,6 +61,7 @@ const defaultData: Data = {
   },
   indexes: {
     distance: [],
+    language: [],
     region: [],
     time: [],
     type: [],

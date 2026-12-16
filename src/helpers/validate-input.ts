@@ -21,6 +21,19 @@ export const validateInput = (
     ? `${params.get('region')}`.split('/')
     : defaultInput.region;
 
+  const language = settings.filters.includes('language')
+    ? [
+        ...new Set(
+          (params.has('language')
+            ? (params.get('language') ?? '').split('/')
+            : (defaultInput.language ?? [])
+          )
+            .map(value => value.trim().toUpperCase())
+            .filter(Boolean)
+        ),
+      ]
+    : [];
+
   const time = params.has('time')
     ? (`${params.get('time')}`.split('/') as Array<
         'morning' | 'midday' | 'evening' | 'night' | 'appointment'
@@ -48,6 +61,7 @@ export const validateInput = (
 
   return {
     distance,
+    language,
     meeting,
     mode,
     region,

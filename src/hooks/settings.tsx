@@ -35,6 +35,7 @@ export const defaults: TSMLReactConfig = {
   },
   defaults: {
     distance: undefined,
+    language: [],
     meeting: undefined,
     mode: 'search',
     region: [],
@@ -49,7 +50,7 @@ export const defaults: TSMLReactConfig = {
   distance_unit: 'mi', // mi or km
   duration: 60,
   feedback_emails: [], // email addresses for update meeting info button
-  filters: ['region', 'weekday', 'time', 'type'],
+  filters: ['region', 'weekday', 'time', 'type', 'language'],
   in_person_types: [
     'BA',
     'BRK',

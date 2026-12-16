@@ -2,7 +2,12 @@ import { FormEvent, MouseEvent, useEffect, useRef, useState } from 'react';
 
 import { useNavigate } from 'react-router-dom';
 
-import { analyticsEvent, formatSearch, formatUrl } from '../helpers';
+import {
+  analyticsEvent,
+  formatSearch,
+  formatUrl,
+  getVisibleTypeOptions,
+} from '../helpers';
 import { useData, useInput, useSettings } from '../hooks';
 import {
   controlsCss,
@@ -19,7 +24,7 @@ import {
 import Dropdown from './Dropdown';
 
 export default function Controls() {
-  const { capabilities, meetings, slugs } = useData();
+  const { capabilities, indexes, meetings, slugs } = useData();
   const navigate = useNavigate();
   const { settings, strings } = useSettings();
   const [dropdown, setDropdown] = useState<string>();
@@ -35,11 +40,36 @@ export default function Controls() {
         mode !== 'me' || (capabilities.coordinates && capabilities.geolocation)
     );
 
+  // determine whether to display the dedicated language filter
+  const showLanguageFilter =
+    settings.filters.includes('language') &&
+    (capabilities.language || input.language.length > 0);
+
+  // determine which meeting types remain visible
+  const typeOptions = getVisibleTypeOptions(
+    indexes.type,
+    strings.types,
+    input.type,
+    showLanguageFilter
+  );
+
   // get available dropdowns
   const dropdowns = settings.filters
-    .filter(filter => capabilities[filter])
-    .filter(filter => filter !== 'region' || input.mode === 'search');
+    .filter(filter => {
+      if (filter === 'language') {
+        return showLanguageFilter;
+      }
 
+      if (filter === 'type' && showLanguageFilter) {
+        return (
+          input.type.length > 0 ||
+          typeOptions.some(option => option.slugs.length !== slugs.length)
+        );
+      }
+
+      return capabilities[filter];
+    })
+    .filter(filter => filter !== 'region' || input.mode === 'search');
   // get available views
   const views = settings.views.filter(
     view => view !== 'map' || capabilities.coordinates
@@ -212,6 +242,7 @@ export default function Controls() {
             filter={filter}
             open={dropdown === filter}
             setDropdown={setDropdown}
+            optionsOverride={filter === 'type' ? typeOptions : undefined}
           />
         </div>
       ))}

@@ -41,6 +41,7 @@ export interface Translation {
   in_progress_single: string;
   in_progress_multiple: string;
   km: string;
+  language_any: string;
   local_time: string;
   location: string;
   location_group: string;
@@ -74,6 +75,7 @@ export interface Translation {
     time: string;
     type: string;
     meetings: string;
+    language: string;
     region: string;
     search_with: string;
     search_near: string;

@@ -1,4 +1,4 @@
-import { getIndexByKey, formatString as i18n } from '../helpers';
+import { getFilterLabel, formatString as i18n } from '../helpers';
 import { useData, useInput, useSettings } from '../hooks';
 
 export default function Title() {
@@ -38,9 +38,13 @@ export default function Title() {
       key !== 'distance'
     ) {
       const value = (input[key as keyof typeof input] as string[])
-        .map(
-          value =>
-            getIndexByKey(indexes[key as keyof typeof indexes], value)?.name
+        .map(value =>
+          getFilterLabel(
+            indexes[key as keyof typeof indexes],
+            key,
+            value,
+            strings
+          )
         )
         .join(' + ');
       if (value?.length) {
