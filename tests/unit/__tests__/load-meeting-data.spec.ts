@@ -54,6 +54,7 @@ describe('loadMeetingData', () => {
         distance: false,
         geolocation: false,
         inactive: false,
+        language: false,
         location: false,
         region: false,
         sharing: false,
@@ -86,6 +87,7 @@ describe('loadMeetingData', () => {
     );
     expect(indexes).toStrictEqual({
       distance: [],
+      language: [],
       region: [
         {
           children: [],
@@ -131,6 +133,7 @@ describe('loadMeetingData', () => {
       distance: false,
       geolocation: undefined,
       inactive: true,
+      language: false,
       location: false,
       region: true,
       sharing: false,
@@ -176,6 +179,7 @@ describe('loadMeetingData', () => {
         distance: false,
         geolocation: false,
         inactive: false,
+        language: false,
         location: false,
         region: false,
         sharing: false,

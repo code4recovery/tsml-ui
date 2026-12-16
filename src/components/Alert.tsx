@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { formatUrl, getIndexByKey, formatString as i18n } from '../helpers';
+import { formatUrl, getFilterLabel, formatString as i18n } from '../helpers';
 import { useData, useError, useFilter, useInput, useSettings } from '../hooks';
 import { alertCss, errorCss } from '../styles';
 
@@ -44,7 +44,7 @@ export default function Alert() {
                 );
               }}
               text={i18n(strings.remove, {
-                filter: getIndexByKey(indexes[filter], value)?.name,
+                filter: getFilterLabel(indexes[filter], filter, value, strings),
               })}
             />
           ))

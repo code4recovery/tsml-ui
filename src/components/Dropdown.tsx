@@ -7,7 +7,7 @@ import {
 } from 'react';
 
 import { useNavigate } from 'react-router-dom';
-import { formatUrl, getIndexByKey, formatString as i18n } from '../helpers';
+import { formatUrl, getFilterLabel, formatString as i18n } from '../helpers';
 import {
   type Data,
   useData,
@@ -23,18 +23,20 @@ export default function Dropdown({
   filter,
   open,
   setDropdown,
+  optionsOverride,
 }: {
   defaultValue: string;
   filter: keyof Data['indexes'];
   open: boolean;
   setDropdown: Dispatch<SetStateAction<string | undefined>>;
+  optionsOverride?: Index[];
 }) {
   const { indexes } = useData();
   const navigate = useNavigate();
   const { settings, strings } = useSettings();
   const { input } = useInput();
   const { waitingForLocation } = useLocation();
-  const options = indexes[filter];
+  const options = optionsOverride ?? indexes[filter];
   const values =
     filter === 'distance'
       ? input.distance
@@ -71,7 +73,7 @@ export default function Dropdown({
       );
     } else {
       // add or remove from filters
-      let currentValues = input[filter] as string[];
+      let currentValues = [...(input[filter] as string[])];
 
       if (value) {
         const index = currentValues.indexOf(value);
@@ -162,8 +164,10 @@ export default function Dropdown({
           e.stopPropagation();
         }}
       >
-        {values?.length && options?.length
-          ? values.map(value => getIndexByKey(options, value)?.name).join(' + ')
+        {values?.length
+          ? values
+              .map(value => getFilterLabel(options, filter, value, strings))
+              .join(' + ')
           : defaultValue}
       </button>
       <div
