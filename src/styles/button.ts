@@ -134,6 +134,12 @@ export const calendarDropdownCss = css`
 
 export const dropdownButtonCss = css`
   ${buttonCss}
+
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  transition: box-shadow 0.15s ease-in-out;
+
   ::after {
     border-bottom: 0;
     border-left: 0.3em solid transparent;
@@ -141,8 +147,10 @@ export const dropdownButtonCss = css`
     border-top: 0.3em solid;
     content: '';
     display: inline-block;
+    flex-shrink: 0;
     vertical-align: 0.255em;
   }
+
   &[disabled] {
     color: var(--background) !important;
     cursor: not-allowed;

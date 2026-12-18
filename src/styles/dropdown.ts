@@ -1,7 +1,7 @@
 import { css } from '@emotion/react';
 
 import { dropdownButtonCss, dropdownItemCss } from './button';
-import { color } from './variables';
+import { color, media } from './variables';
 
 export const dropdownCss = css`
   *:focus-visible {
@@ -20,6 +20,12 @@ export const dropdownCss = css`
     overflow-y: auto;
     position: absolute;
     z-index: 1000;
+    @media not all and ${media.mdAndUp} {
+      &.tsml-dropdown {
+        width: 100%;
+        max-width: 100%;
+      }
+    }
 
     hr {
       background-color: ${color.medium};
@@ -30,6 +36,20 @@ export const dropdownCss = css`
     }
   }
   .tsml-dropdown {
+    &__submenu-toggle {
+      &::after {
+        border-left: 0.4em solid transparent;
+        border-right: 0.4em solid transparent;
+        border-top: 0.4em solid currentColor;
+        content: '';
+        display: inline-block;
+        flex-shrink: 0;
+      }
+
+      &[aria-expanded='true']::after {
+        transform: rotate(180deg);
+      }
+    }
     &__expand {
       background-color: ${color.light};
       border: 0;
@@ -62,15 +82,25 @@ export const dropdownCss = css`
 
       .tsml-dropdown__button {
         ${dropdownItemCss}
+        min-width: 0;
 
         span {
           white-space: nowrap;
         }
 
+        span:first-child {
+          min-width: 0;
+
+          @media not all and ${media.mdAndUp} {
+            white-space: normal;
+            overflow-wrap: anywhere;
+          }
+        }
+
         span:last-child {
           border-radius: var(--border-radius);
           color: ${color.dark};
-          float: right;
+          flex-shrink: 0;
           font-size: 0.75em;
           margin-left: 0.5rem;
         }
@@ -126,6 +156,15 @@ export const dropdownCss = css`
         }
       }
     }
+  }
+  .tsml-dropdown__combined-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .tsml-dropdown__language-options[data-expanded='true'] {
+    max-height: none;
   }
 `;
 

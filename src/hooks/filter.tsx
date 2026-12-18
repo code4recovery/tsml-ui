@@ -60,9 +60,12 @@ export const FilterProvider = ({ children }: PropsWithChildren) => {
     const now_offset = now.plus({ minute: settings.now_offset });
     const timeDiff: { [index: string]: number } = {};
 
-    // filter by distance, region, time, type, and weekday
+    // Filter by region, time, type, weekday, and language
     settings.filters.forEach(filter => {
-      if (input[filter]?.length && capabilities[filter]) {
+      if (
+        input[filter]?.length &&
+        (capabilities[filter] || filter === 'language')
+      ) {
         if (filter === 'type') {
           // get the intersection of types (Open AND Discussion)
           input['type'].forEach(type =>
@@ -70,11 +73,13 @@ export const FilterProvider = ({ children }: PropsWithChildren) => {
           );
         } else {
           // get the union of other filters (Monday OR Tuesday)
-          matchGroups.push(
-            input[filter].flatMap(
-              key => getIndexByKey(indexes[filter], key)?.slugs ?? []
-            )
-          );
+          matchGroups.push([
+            ...new Set(
+              input[filter].flatMap(
+                key => getIndexByKey(indexes[filter], key)?.slugs ?? []
+              )
+            ),
+          ]);
         }
       }
     });

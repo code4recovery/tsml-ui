@@ -15,6 +15,7 @@ interface TSMLReactConfig {
   conference_providers: Record<string, string>;
   defaults: {
     distance?: number;
+    language: string[];
     meeting?: string;
     mode: Mode;
     region: string[];
@@ -29,7 +30,7 @@ interface TSMLReactConfig {
   distance_unit: 'mi' | 'km';
   duration: number;
   feedback_emails: string[];
-  filters: Array<'region' | 'weekday' | 'time' | 'type'>;
+  filters: Array<'region' | 'weekday' | 'time' | 'type' | 'language'>;
   flags?: string[];
   group_id_link_pattern?: string;
   in_person_types: string[];

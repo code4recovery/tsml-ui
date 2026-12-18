@@ -5,6 +5,7 @@ import { formatAddress } from './format-address';
 import { formatConferenceProvider } from './format-conference-provider';
 import { formatSearch } from './format-search';
 import { formatSlug } from './format-slug';
+import { isMeetingLanguageType } from './meeting-languages';
 import { states } from './states';
 import { streamlineRegionsIndex } from './streamline-regions-index';
 
@@ -36,6 +37,7 @@ export function loadMeetingData(
     type: [],
     weekday: [],
     distance: [],
+    language: [],
   };
 
   const latitudes: number[] = [];
@@ -411,6 +413,25 @@ export function loadMeetingData(
         }
       });
 
+    // Build meeting language index using specification codes.
+    const meetingLanguages = new Set(types.filter(isMeetingLanguageType));
+
+    meetingLanguages.forEach(language => {
+      const languageIndex = indexes.language.find(
+        ({ key }) => key === language
+      );
+
+      if (languageIndex) {
+        languageIndex.slugs.push(slug);
+      } else {
+        indexes.language.push({
+          key: language,
+          name: strings.types[language],
+          slugs: [slug],
+        });
+      }
+    });
+
     // optional updated date
     let updated;
     if (meeting.updated) {
@@ -519,6 +540,10 @@ export function loadMeetingData(
     a.name?.localeCompare(b.name)
   );
 
+  indexes.language = flattenAndSortIndexes(indexes.language, (a, b) =>
+    a.name.localeCompare(b.name, settings.language)
+  );
+
   // convert weekday to array and sort by ordinal
   indexes.weekday = flattenAndSortIndexes(
     indexes.weekday,
@@ -572,6 +597,7 @@ export function loadMeetingData(
 
   // Filter out inactive-only options from all indexes except special metatypes
   indexes.region = filterInactiveOnlyOptions(indexes.region);
+  indexes.language = filterInactiveOnlyOptions(indexes.language);
   indexes.weekday = filterInactiveOnlyOptions(indexes.weekday);
   indexes.time = filterInactiveOnlyOptions(indexes.time);
   indexes.type = indexes.type
@@ -592,11 +618,13 @@ export function loadMeetingData(
   const meetingsCount = slugs.length;
   indexes.region = streamlineRegionsIndex(indexes.region, meetingsCount);
 
-  ['region', 'weekday', 'time', 'type'].forEach(indexKey => {
-    capabilities[indexKey as keyof typeof capabilities] = !!indexes[
-      indexKey as keyof typeof indexes
-    ].filter((index: Index) => index.slugs.length !== meetingsCount).length;
-  });
+  (['region', 'weekday', 'time', 'type', 'language'] as const).forEach(
+    indexKey => {
+      capabilities[indexKey] = indexes[indexKey].some(
+        index => index.slugs.length !== meetingsCount
+      );
+    }
+  );
 
   // remove active type if no inactive meetings
   if (!capabilities.inactive) {
