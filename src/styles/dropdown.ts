@@ -36,6 +36,20 @@ export const dropdownCss = css`
     }
   }
   .tsml-dropdown {
+    &__submenu-toggle {
+      &::after {
+        border-left: 0.4em solid transparent;
+        border-right: 0.4em solid transparent;
+        border-top: 0.4em solid currentColor;
+        content: '';
+        display: inline-block;
+        flex-shrink: 0;
+      }
+
+      &[aria-expanded='true']::after {
+        transform: rotate(180deg);
+      }
+    }
     &__expand {
       background-color: ${color.light};
       border: 0;
@@ -142,6 +156,15 @@ export const dropdownCss = css`
         }
       }
     }
+  }
+  .tsml-dropdown__combined-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .tsml-dropdown__language-options[data-expanded='true'] {
+    max-height: none;
   }
 `;
 

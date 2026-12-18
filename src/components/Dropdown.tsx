@@ -3,6 +3,7 @@ import {
   Fragment,
   MouseEvent,
   SetStateAction,
+  useId,
   useState,
 } from 'react';
 
@@ -24,12 +25,14 @@ export default function Dropdown({
   open,
   setDropdown,
   optionsOverride,
+  showLanguageSubmenu = false,
 }: {
   defaultValue: string;
   filter: keyof Data['indexes'];
   open: boolean;
   setDropdown: Dispatch<SetStateAction<string | undefined>>;
   optionsOverride?: Index[];
+  showLanguageSubmenu?: boolean;
 }) {
   const { indexes } = useData();
   const navigate = useNavigate();
@@ -45,6 +48,11 @@ export default function Dropdown({
       : (input[filter as keyof typeof input] as string[]);
   const [expanded, setExpanded] = useState<string[]>([]);
 
+  const [languageExpanded, setLanguageExpanded] = useState(
+    input.language.length > 0
+  );
+
+  const languageSubmenuId = useId();
   // handle expand toggle
   const toggleExpanded = (e: MouseEvent<HTMLButtonElement>, key: string) => {
     e.preventDefault();
@@ -99,15 +107,24 @@ export default function Dropdown({
 
   const renderDropdownItem = (
     { key, name, slugs, children }: Index,
-    parentExpanded: boolean = true
+    parentExpanded: boolean = true,
+    itemFilter: keyof Data['indexes'] = filter
   ) => {
+    const itemValues = itemFilter === 'language' ? input.language : values;
+
     return !slugs.length ? null : (
       <Fragment key={key}>
-        <div className="tsml-dropdown__item" data-active={values.includes(key)}>
+        <div
+          className="tsml-dropdown__item"
+          data-active={itemValues.includes(key)}
+        >
           <button
             className="tsml-dropdown__button"
-            onClick={e => setFilter(e, filter, key)}
+            onClick={e => setFilter(e, itemFilter, key)}
             tabIndex={parentExpanded ? 0 : -1}
+            aria-pressed={
+              itemFilter === 'language' ? itemValues.includes(key) : undefined
+            }
           >
             <span>{name}</span>
             <span
@@ -122,6 +139,7 @@ export default function Dropdown({
               {slugs.length}
             </span>
           </button>
+
           {!!children?.length && (
             <button
               className="tsml-dropdown__expand"
@@ -133,13 +151,18 @@ export default function Dropdown({
             />
           )}
         </div>
+
         {!!children?.length && (
           <div
             className="tsml-dropdown__children"
             data-expanded={expanded.includes(key)}
           >
             {children.map(child =>
-              renderDropdownItem(child, expanded.includes(key))
+              renderDropdownItem(
+                child,
+                parentExpanded && expanded.includes(key),
+                itemFilter
+              )
             )}
           </div>
         )}
@@ -151,6 +174,19 @@ export default function Dropdown({
   const special = {
     type: ['active', 'in-person', 'online'],
   };
+
+  const selectedLabels = [
+    ...values.map(value => getFilterLabel(options, filter, value, strings)),
+    ...(showLanguageSubmenu
+      ? input.language.map(value =>
+          getFilterLabel(indexes.language, 'language', value, strings)
+        )
+      : []),
+  ];
+
+  const buttonLabel = selectedLabels.length
+    ? selectedLabels.join(' + ')
+    : defaultValue;
 
   return (
     <div css={dropdownCss}>
@@ -164,11 +200,13 @@ export default function Dropdown({
           e.stopPropagation();
         }}
       >
-        {values?.length
-          ? values
-              .map(value => getFilterLabel(options, filter, value, strings))
-              .join(' + ')
-          : defaultValue}
+        <span
+          className={
+            showLanguageSubmenu ? 'tsml-dropdown__combined-label' : undefined
+          }
+        >
+          {buttonLabel}
+        </span>
       </button>
       <div
         aria-labelledby={filter}
@@ -183,6 +221,55 @@ export default function Dropdown({
             {defaultValue}
           </button>
         </div>
+        {showLanguageSubmenu && (
+          <>
+            <hr />
+
+            <div
+              className="tsml-dropdown__item"
+              data-active={input.language.length > 0}
+            >
+              <button
+                type="button"
+                className="tsml-dropdown__button tsml-dropdown__submenu-toggle"
+                aria-expanded={languageExpanded}
+                aria-controls={languageSubmenuId}
+                onClick={e => {
+                  e.stopPropagation();
+                  setLanguageExpanded(previous => !previous);
+                }}
+              >
+                {strings.language}
+                {input.language.length > 0 ? ` (${input.language.length})` : ''}
+              </button>
+            </div>
+
+            <div
+              id={languageSubmenuId}
+              className="tsml-dropdown__children tsml-dropdown__language-options"
+              data-expanded={languageExpanded}
+              hidden={!languageExpanded}
+            >
+              <div
+                className="tsml-dropdown__item"
+                data-active={!input.language.length}
+              >
+                <button
+                  type="button"
+                  className="tsml-dropdown__button"
+                  onClick={e => setFilter(e, 'language', undefined)}
+                  aria-pressed={!input.language.length}
+                >
+                  {strings.language_any}
+                </button>
+              </div>
+
+              {indexes.language.map(option =>
+                renderDropdownItem(option, languageExpanded, 'language')
+              )}
+            </div>
+          </>
+        )}
         {[
           options
             ?.filter(option =>

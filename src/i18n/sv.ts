@@ -43,6 +43,7 @@ export const sv: Translation = {
   in_progress_single: '1 möte pågår',
   in_progress_multiple: '%count% möten pågår',
   km: 'km',
+  language: 'Språk',
   language_any: 'Alla språk',
   local_time: 'Lokal Tid',
   location: 'Plats',

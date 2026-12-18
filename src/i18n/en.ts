@@ -43,6 +43,7 @@ export const en: Translation = {
   in_progress_single: '1 meeting in progress',
   in_progress_multiple: '%count% meetings in progress',
   km: 'km',
+  language: 'Language',
   language_any: 'Any Language',
   local_time: 'Local Time',
   location: 'Location',

@@ -43,6 +43,7 @@ export const sk: Translation = {
   in_progress_single: '1 stretnutie práve prebieha',
   in_progress_multiple: '%count% práve prebiehajúce stretnutia',
   km: 'km',
+  language: 'Jazyk',
   language_any: 'Akýkoľvek jazyk',
   local_time: 'Miesta Čas',
   location: 'Poloha',

@@ -47,6 +47,7 @@ export const lv: Translation = {
   in_progress_single: 'Pašlaik notiek 1 sapulce',
   in_progress_multiple: 'Pašlaik notiek sapulces: %count%',
   km: 'km',
+  language: 'Valoda',
   language_any: 'Jebkura valoda',
   local_time: 'Vietējais laiks',
   location: 'Norises vieta',

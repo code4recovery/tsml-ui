@@ -40,12 +40,16 @@ export default function Controls() {
         mode !== 'me' || (capabilities.coordinates && capabilities.geolocation)
     );
 
-  // determine whether to display the dedicated language filter
+  // Determine whether language filtering is useful or already selected.
   const showLanguageFilter =
     settings.filters.includes('language') &&
     (capabilities.language || input.language.length > 0);
 
-  // determine which meeting types remain visible
+  // Nest language filtering under Types when both filters are enabled.
+  const showLanguageSubmenu =
+    showLanguageFilter && settings.filters.includes('type');
+
+  // Determine which meeting types remain visible.
   const typeOptions = getVisibleTypeOptions(
     indexes.type,
     strings.types,
@@ -53,18 +57,15 @@ export default function Controls() {
     showLanguageFilter
   );
 
-  // get available dropdowns
+  // Get available dropdowns.
   const dropdowns = settings.filters
     .filter(filter => {
       if (filter === 'language') {
-        return showLanguageFilter;
+        return showLanguageFilter && !showLanguageSubmenu;
       }
 
-      if (filter === 'type' && showLanguageFilter) {
-        return (
-          input.type.length > 0 ||
-          typeOptions.some(option => option.slugs.length !== slugs.length)
-        );
+      if (filter === 'type' && showLanguageSubmenu) {
+        return true;
       }
 
       return capabilities[filter];
@@ -243,6 +244,7 @@ export default function Controls() {
             open={dropdown === filter}
             setDropdown={setDropdown}
             optionsOverride={filter === 'type' ? typeOptions : undefined}
+            showLanguageSubmenu={filter === 'type' && showLanguageSubmenu}
           />
         </div>
       ))}

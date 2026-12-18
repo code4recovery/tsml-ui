@@ -146,16 +146,17 @@ Supported values: `en`, `es`, `fr`, `ja`, `nl`, `pt`, `sk`, `sv`, `th`.
 
 ### Meeting language filtering
 
-TSML UI provides a dedicated language filter based on the meeting language codes defined by `@code4recovery/spec`.
+TSML UI provides independent meeting language filtering based on the meeting language codes defined by `@code4recovery/spec`.
 
-The language dropdown is displayed automatically when language metadata provides a meaningful way to distinguish between meetings. It is hidden when no language information is available or when all meetings have identical language classifications, unless a language has been explicitly selected.
+Language filtering is displayed as an expandable submenu within the Types dropdown when language metadata provides a meaningful way to distinguish between meetings. The submenu is also displayed when a language selection is already active, allowing visitors to modify or clear it.
 
-When the dedicated language filter is displayed, language options are normally removed from the meeting type dropdown to avoid duplication. Previously selected language-based meeting types remain available so that existing URLs continue to work and their selections can be cleared independently.
+When independent language filtering is displayed, language options are normally removed from the main list of meeting types to avoid duplication. Previously selected language-based meeting types remain available so that existing URLs continue to work and their selections can be cleared independently.
 
 #### Filtering behaviour
 
 - Selecting multiple languages returns meetings matching any of the selected languages (OR).
 - Language selections are combined with other filters using AND.
+- Meeting type and language selections can be modified and cleared independently.
 - Meetings tagged with multiple selected languages appear only once in the results.
 - Meetings without language metadata are not assumed to be English-speaking.
 - Language metadata remains available in individual meeting details.
@@ -163,7 +164,7 @@ When the dedicated language filter is displayed, language options are normally r
 
 #### Configuration
 
-The language filter is enabled by default:
+Language filtering is enabled by default:
 
 ```javascript
 const tsml_react_config = {
@@ -171,15 +172,17 @@ const tsml_react_config = {
 };
 ```
 
-The filter can be repositioned by changing the order of the `filters` array:
+When both `type` and `language` are enabled, language filtering is displayed as an expandable submenu within the Types dropdown. Its position follows that of the Types dropdown, regardless of where `language` appears in the `filters` array.
+
+If the Type filter is disabled but the Language filter remains enabled, language filtering is displayed as a standalone dropdown:
 
 ```javascript
 const tsml_react_config = {
-  filters: ['region', 'language', 'weekday', 'time', 'type'],
+  filters: ['region', 'weekday', 'time', 'language'],
 };
 ```
 
-To disable the dedicated language filter, omit `language` from the array:
+To disable independent language filtering, omit `language` from the array:
 
 ```javascript
 const tsml_react_config = {
@@ -187,7 +190,39 @@ const tsml_react_config = {
 };
 ```
 
-When disabled, language options remain available through the existing meeting type filter.
+When independent language filtering is disabled, language options remain available through the existing meeting type filter, provided the Type filter is enabled.
+
+#### Default language selections
+
+One or more default meeting languages may be configured using their specification codes:
+
+```javascript
+const tsml_react_config = {
+  defaults: {
+    language: ['EN', 'S'],
+  },
+};
+```
+
+This example initially displays meetings tagged as English or Spanish. Visitors can modify or clear the default selection without it being reapplied on page reload.
+
+Meeting language filtering is independent of the application's interface language setting. The visitor's browser language does not automatically determine the meeting language selection.
+
+#### URL parameters
+
+Language selections can be shared using the `language` URL parameter. Values use stable meeting language codes rather than translated language names.
+
+| Parameter                | Behaviour                                                   |
+| ------------------------ | ----------------------------------------------------------- |
+| `language=EN`            | English-speaking meetings                                   |
+| `language=S`             | Spanish-speaking meetings                                   |
+| `language=EN/S`          | English or Spanish-speaking meetings                        |
+| `language=FR&type=women` | French-speaking women's meetings in the English interface   |
+| `language=`              | Explicitly clears the configured default language selection |
+
+Existing type-based language URLs, such as `type=spanish`, continue to be supported and retain their existing filtering semantics.
+
+No changes to existing meeting feeds are required. The language filter uses the language codes already supplied within the meeting `types` array.
 
 #### Default language selections
 

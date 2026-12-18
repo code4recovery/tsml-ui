@@ -41,6 +41,7 @@ export interface Translation {
   in_progress_single: string;
   in_progress_multiple: string;
   km: string;
+  language: string;
   language_any: string;
   local_time: string;
   location: string;

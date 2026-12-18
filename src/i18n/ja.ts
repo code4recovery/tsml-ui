@@ -43,6 +43,7 @@ export const ja: Translation = {
   in_progress_single: '1件のミーティングが進行中です',
   in_progress_multiple: '%count% ミーティングが進行中です',
   km: 'キロ',
+  language: '言語',
   language_any: 'すべての言語',
   local_time: '現地時間',
   location: '位置',

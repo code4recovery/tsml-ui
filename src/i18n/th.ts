@@ -46,6 +46,7 @@ export const th: Translation = {
   in_progress_single: 'กำลังประชุมอยู่ 1 รายการ',
   in_progress_multiple: 'กำลังประชุมอยู่ %count% รายการ',
   km: 'กม.',
+  language: 'ภาษา',
   language_any: 'ทุกภาษา',
   local_time: 'เวลาท้องถิ่น',
   location: 'สถานที่',
