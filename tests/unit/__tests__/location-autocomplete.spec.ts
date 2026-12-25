@@ -42,6 +42,23 @@ describe('locationAutocomplete', () => {
     expect(url.searchParams.get('countrycodes')).toBe('au,nz');
   });
 
+  it('requests places and points of interest without duplicates', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(Response.json([]));
+
+    vi.stubGlobal('fetch', fetchMock);
+
+    await locationAutocomplete('Sydney', 'test-key');
+
+    const url = new URL(fetchMock.mock.calls[0][0]);
+    const tags = url.searchParams.get('tag')?.split(',');
+
+    expect(url.searchParams.get('dedupe')).toBe('1');
+    expect(tags).toContain('place:*');
+    expect(tags).toContain('amenity:university');
+    expect(tags).not.toContain('amenity:*');
+    expect(tags?.some(tag => tag.startsWith('shop:'))).toBe(false);
+  });
+
   it('omits empty country codes', async () => {
     const fetchMock = vi.fn().mockResolvedValue(Response.json([]));
 
@@ -52,6 +69,38 @@ describe('locationAutocomplete', () => {
     const url = new URL(fetchMock.mock.calls[0][0]);
 
     expect(url.searchParams.has('countrycodes')).toBe(false);
+  });
+
+  it('restricts results to the viewbox', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(Response.json([]));
+
+    vi.stubGlobal('fetch', fetchMock);
+
+    await locationAutocomplete(
+      'Sydney',
+      'test-key',
+      '',
+      undefined,
+      '150,-34,152,-33'
+    );
+
+    const url = new URL(fetchMock.mock.calls[0][0]);
+
+    expect(url.searchParams.get('bounded')).toBe('1');
+    expect(url.searchParams.get('viewbox')).toBe('150,-34,152,-33');
+  });
+
+  it('omits bounded when there is no viewbox', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(Response.json([]));
+
+    vi.stubGlobal('fetch', fetchMock);
+
+    await locationAutocomplete('Sydney', 'test-key');
+
+    const url = new URL(fetchMock.mock.calls[0][0]);
+
+    expect(url.searchParams.has('bounded')).toBe(false);
+    expect(url.searchParams.has('viewbox')).toBe(false);
   });
 
   it('passes the abort signal to fetch', async () => {

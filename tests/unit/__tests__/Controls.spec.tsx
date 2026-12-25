@@ -20,6 +20,7 @@ import { defaults, SettingsProvider } from '../../../src/hooks';
 const mocks = vi.hoisted(() => ({
   useData: vi.fn(),
   useInput: vi.fn(),
+  useLocation: vi.fn(),
   useLocationAutocomplete: vi.fn(),
   navigate: vi.fn(),
 }));
@@ -28,6 +29,7 @@ vi.mock('../../../src/hooks', async importOriginal => ({
   ...(await importOriginal<typeof import('../../../src/hooks')>()),
   useData: mocks.useData,
   useInput: mocks.useInput,
+  useLocation: mocks.useLocation,
   useLocationAutocomplete: mocks.useLocationAutocomplete,
 }));
 
@@ -77,6 +79,10 @@ describe('<Controls />', () => {
         ...defaults.defaults,
         mode: 'location',
       },
+    });
+
+    mocks.useLocation.mockReturnValue({
+      bounds: { east: '', north: '', south: '', west: '' },
     });
 
     mocks.useLocationAutocomplete.mockReturnValue({
@@ -175,6 +181,7 @@ describe('<Controls />', () => {
       'Syd',
       'test-api-key',
       true,
+      '',
       ''
     );
   });
@@ -190,7 +197,26 @@ describe('<Controls />', () => {
       'Syd',
       'test-api-key',
       true,
-      'au,nz'
+      'au,nz',
+      ''
+    );
+  });
+
+  it('limits autocomplete to the area around the meetings', () => {
+    mocks.useLocation.mockReturnValue({
+      bounds: { east: '152', north: '-33', south: '-34', west: '150' },
+    });
+
+    renderControls();
+
+    openSuggestions();
+
+    expect(mocks.useLocationAutocomplete).toHaveBeenLastCalledWith(
+      'Syd',
+      'test-api-key',
+      true,
+      '',
+      '149.75000,-34.25000,152.25000,-32.75000'
     );
   });
 

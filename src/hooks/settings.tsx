@@ -132,8 +132,12 @@ export const useSettings = () => useContext(SettingsContext);
 
 export const SettingsProvider = ({
   children,
+  locationiq,
   userSettings,
-}: PropsWithChildren<{ userSettings?: TSMLReactConfig }>) => {
+}: PropsWithChildren<{
+  locationiq?: string;
+  userSettings?: TSMLReactConfig;
+}>) => {
   const value = useMemo(() => {
     const settings = userSettings
       ? merge(defaults, userSettings)
@@ -143,11 +147,12 @@ export const SettingsProvider = ({
     if (!Array.isArray(settings.flags)) {
       settings.flags = ['M', 'W'];
     }
-    // Normalise LocationIQ configuration
+    // Normalise LocationIQ configuration (data-locationiq takes precedence)
     settings.locationiq_api_key =
-      typeof settings.locationiq_api_key === 'string'
+      locationiq?.trim() ||
+      (typeof settings.locationiq_api_key === 'string'
         ? settings.locationiq_api_key.trim()
-        : '';
+        : '');
 
     settings.locationiq_countrycodes = Array.isArray(
       settings.locationiq_countrycodes
@@ -199,7 +204,7 @@ export const SettingsProvider = ({
     Settings.defaultLocale = settings.language;
 
     return { settings, strings };
-  }, [userSettings]);
+  }, [locationiq, userSettings]);
 
   return (
     <SettingsContext.Provider value={value}>

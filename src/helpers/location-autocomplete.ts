@@ -10,20 +10,46 @@ interface LocationIQResult {
   display_name: string;
 }
 
+// only suggest places and major points of interest, not businesses (OpenStreetMap class:type)
+const TAGS = [
+  'aeroway:aerodrome',
+  'amenity:college',
+  'amenity:hospital',
+  'amenity:university',
+  'boundary:administrative',
+  'leisure:park',
+  'leisure:stadium',
+  'place:*',
+  'railway:station',
+  'tourism:attraction',
+  'tourism:museum',
+  'tourism:theme_park',
+  'tourism:zoo',
+];
+
 export async function locationAutocomplete(
   query: string,
   apiKey: string,
   countrycodes = '',
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  viewbox = ''
 ): Promise<LocationSuggestion[]> {
   const params = new URLSearchParams({
+    dedupe: '1',
     key: apiKey,
-    q: query,
     limit: '5',
+    q: query,
+    tag: TAGS.join(','),
   });
 
   if (countrycodes) {
     params.set('countrycodes', countrycodes);
+  }
+
+  // viewbox has no effect on results unless bounded is also set
+  if (viewbox) {
+    params.set('bounded', '1');
+    params.set('viewbox', viewbox);
   }
 
   const response = await fetch(

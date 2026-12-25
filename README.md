@@ -19,24 +19,36 @@ You don't need to do anything other than enable HTTPS on your website. To ensure
 ### Location autocomplete
 
 Location autocomplete is available when using the Near Location search
-mode. To enable it, provide a LocationIQ API key in your TSML UI
-configuration.
+mode. To enable it, add a LocationIQ API key to your embed code.
 
-```js
-var tsml_react_config = {
-  locationiq_api_key: 'YOUR_LOCATIONIQ_API_KEY',
-};
+```html
+<div
+  id="tsml-ui"
+  data-locationiq="YOUR_LOCATIONIQ_API_KEY"
+  data-src="/path/to/your.json"
+  data-timezone="America/Los_Angeles"
+></div>
 ```
+
+You can also set the key as `locationiq_api_key` in `tsml_react_config`.
+If both are present, `data-locationiq` is used.
 
 You can optionally restrict suggestions to specific countries using
 two-letter country codes.
 
 ```js
 var tsml_react_config = {
-  locationiq_api_key: 'YOUR_LOCATIONIQ_API_KEY',
   locationiq_countrycodes: ['us', 'ca', 'au'],
 };
 ```
+
+Suggestions include cities, neighborhoods, postal codes and major points
+of interest such as parks, stations, hospitals and universities.
+Businesses and street addresses are not suggested, but any address can
+still be typed and submitted.
+
+Suggestions are limited to the area around your meetings, plus a margin
+of 0.25 degrees (up to about 17 miles) on each side.
 
 Suggestions appear after entering at least three characters. Select a
 suggestion using the mouse or arrow keys and Enter, or press Enter

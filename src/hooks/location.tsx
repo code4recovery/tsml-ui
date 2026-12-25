@@ -8,6 +8,7 @@ import {
 } from 'react';
 
 import { formatString, getDistance } from '../helpers';
+import type { Bounds } from '../helpers';
 import { Index, Meeting } from '../types';
 
 import { useError } from './error';
@@ -21,17 +22,20 @@ type LocationState = {
 };
 
 type LocationContextType = LocationState & {
+  bounds: Bounds;
   calculateDistances: (_meetings: { [index: string]: Meeting }) => {
     meetings: { [index: string]: Meeting };
     distanceIndex: Index[];
     hasDistance: boolean;
   };
-  setBounds: (_bounds: {
-    north: string;
-    south: string;
-    east: string;
-    west: string;
-  }) => void;
+  setBounds: (_bounds: Bounds) => void;
+};
+
+const defaultBounds: Bounds = {
+  east: '',
+  north: '',
+  south: '',
+  west: '',
 };
 
 const defaultLocationState: LocationState = {
@@ -40,6 +44,7 @@ const defaultLocationState: LocationState = {
 
 const LocationContext = createContext<LocationContextType>({
   ...defaultLocationState,
+  bounds: defaultBounds,
   calculateDistances: () => ({
     meetings: {},
     distanceIndex: [],
@@ -54,12 +59,7 @@ export const LocationProvider = ({ children }: PropsWithChildren) => {
   const { setError } = useError();
   const { input } = useInput();
   const { settings, strings } = useSettings();
-  const [bounds, setBounds] = useState({
-    north: '',
-    south: '',
-    east: '',
-    west: '',
-  });
+  const [bounds, setBounds] = useState<Bounds>(defaultBounds);
 
   const [locationState, setLocationState] =
     useState<LocationState>(defaultLocationState);
@@ -212,6 +212,7 @@ export const LocationProvider = ({ children }: PropsWithChildren) => {
 
   const contextValue: LocationContextType = {
     ...locationState,
+    bounds,
     calculateDistances,
     setBounds,
   };

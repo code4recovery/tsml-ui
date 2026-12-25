@@ -86,7 +86,8 @@ describe('useLocationAutocomplete', () => {
       'Sydney',
       'test-key',
       '',
-      expect.any(AbortSignal)
+      expect.any(AbortSignal),
+      ''
     );
   });
 
@@ -104,7 +105,31 @@ describe('useLocationAutocomplete', () => {
       'Sydney',
       'test-key',
       'au',
-      expect.any(AbortSignal)
+      expect.any(AbortSignal),
+      ''
+    );
+  });
+
+  it('requests again when the viewbox changes', async () => {
+    const { rerender } = renderHook(
+      viewbox =>
+        useLocationAutocomplete('Sydney', 'test-key', true, '', viewbox),
+      { initialProps: '' }
+    );
+
+    await advanceTimer(600);
+
+    rerender('150,-34,152,-33');
+
+    await advanceTimer(600);
+
+    expect(autocomplete).toHaveBeenCalledTimes(2);
+    expect(autocomplete).toHaveBeenLastCalledWith(
+      'Sydney',
+      'test-key',
+      '',
+      expect.any(AbortSignal),
+      '150,-34,152,-33'
     );
   });
 

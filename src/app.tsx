@@ -24,6 +24,7 @@ if (element) {
       element: (
         <TsmlUI
           google={element.getAttribute('data-google') || undefined}
+          locationiq={element.getAttribute('data-locationiq') || undefined}
           settings={
             typeof tsml_react_config === 'undefined'
               ? undefined

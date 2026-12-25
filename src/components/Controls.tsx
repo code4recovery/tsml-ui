@@ -10,10 +10,16 @@ import {
 
 import { useNavigate } from 'react-router-dom';
 
-import { analyticsEvent, formatSearch, formatUrl } from '../helpers';
+import {
+  analyticsEvent,
+  formatSearch,
+  formatUrl,
+  formatViewbox,
+} from '../helpers';
 import {
   useData,
   useInput,
+  useLocation,
   useLocationAutocomplete,
   useSettings,
 } from '../hooks';
@@ -39,6 +45,7 @@ export default function Controls() {
   const { settings, strings } = useSettings();
   const [dropdown, setDropdown] = useState<string>();
   const { input } = useInput();
+  const { bounds } = useLocation();
   const [search, setSearch] = useState(input.search);
   const searchInput = useRef<HTMLInputElement>(null);
 
@@ -54,7 +61,8 @@ export default function Controls() {
     search,
     settings.locationiq_api_key,
     autocompleteEnabled && autocompleteOpen,
-    settings.locationiq_countrycodes.join(',')
+    settings.locationiq_countrycodes.join(','),
+    formatViewbox(bounds)
   );
 
   const showSuggestions =

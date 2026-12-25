@@ -11,6 +11,7 @@ export * from './format-search';
 export * from './format-slug';
 export * from './format-string';
 export * from './format-url';
+export * from './format-viewbox';
 export * from './get-distance';
 export * from './get-index-by-key';
 export * from './load-meeting-data';
