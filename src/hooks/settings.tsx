@@ -64,6 +64,7 @@ export const defaults: TSMLReactConfig = {
     'XB',
   ],
   language: 'en', // fallback language
+  locationiq_api_key: '',
   map: {
     markers: {
       geocode: {
@@ -130,8 +131,12 @@ export const useSettings = () => useContext(SettingsContext);
 
 export const SettingsProvider = ({
   children,
+  locationiq,
   userSettings,
-}: PropsWithChildren<{ userSettings?: TSMLReactConfig }>) => {
+}: PropsWithChildren<{
+  locationiq?: string;
+  userSettings?: TSMLReactConfig;
+}>) => {
   const value = useMemo(() => {
     const settings = userSettings
       ? merge(defaults, userSettings)
@@ -141,6 +146,12 @@ export const SettingsProvider = ({
     if (!Array.isArray(settings.flags)) {
       settings.flags = ['M', 'W'];
     }
+    // Normalise LocationIQ configuration (data-locationiq takes precedence)
+    settings.locationiq_api_key =
+      locationiq?.trim() ||
+      (typeof settings.locationiq_api_key === 'string'
+        ? settings.locationiq_api_key.trim()
+        : '');
 
     // columns can be specified to override the default
     if (userSettings) {
@@ -183,7 +194,7 @@ export const SettingsProvider = ({
     Settings.defaultLocale = settings.language;
 
     return { settings, strings };
-  }, [userSettings]);
+  }, [locationiq, userSettings]);
 
   return (
     <SettingsContext.Provider value={value}>

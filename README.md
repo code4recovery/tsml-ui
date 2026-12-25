@@ -16,6 +16,42 @@ To use TSML UI on your website you only need to add some HTML to your web page. 
 
 You don't need to do anything other than enable HTTPS on your website. To ensure all users see this functionality, make sure that anyone who enters a `http://` address for your site is redirected to the `https://` address.
 
+### Location autocomplete
+
+Location autocomplete is available when using the Near Location search
+mode. To enable it, add a LocationIQ API key to your embed code.
+
+```html
+<div
+  id="tsml-ui"
+  data-locationiq="YOUR_LOCATIONIQ_API_KEY"
+  data-src="/path/to/your.json"
+  data-timezone="America/Los_Angeles"
+></div>
+```
+
+You can also set the key as `locationiq_api_key` in `tsml_react_config`.
+If both are present, `data-locationiq` is used.
+
+Suggestions include cities, neighborhoods, postal codes and major points
+of interest such as parks, stations, hospitals and universities.
+Businesses and street addresses are not suggested, but any address can
+still be typed and submitted.
+
+Suggestions are limited to the area around your meetings, plus a margin
+of 0.25 degrees (up to about 17 miles) on each side.
+
+Suggestions appear after entering at least three characters. Select a
+suggestion using the mouse or arrow keys and Enter, or press Enter
+without selecting a suggestion to submit a normal location search.
+
+Autocomplete is disabled by default. Normal location searches remain
+available if autocomplete is unavailable.
+
+When enabled, location queries are sent to LocationIQ as users type.
+The API key is accessible in the browser, so use a key configured
+appropriately for client-side use.
+
 ### Enable "pretty" permalinks
 
 12 Step Meeting List sites have this enabled by default when they have a permalink structure like `/%postname%`. If you are not using 12 Step Meeting List and still want this functionality, this can be achieved by resolving your meeting detail pages to the index page. On a WordPress website this can be achieved by adding this PHP code to your theme's functions.php:

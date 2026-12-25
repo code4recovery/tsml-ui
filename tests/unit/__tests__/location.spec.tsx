@@ -9,8 +9,11 @@ import {
   LocationProvider,
   SettingsProvider,
   useError,
+  useLocation,
 } from '../../../src/hooks';
+import { defaults } from '../../../src/hooks/settings';
 import { en } from '../../../src/i18n';
+import type { Meeting } from '../../../src/types';
 
 type ErrorCallback = NonNullable<
   Parameters<Geolocation['getCurrentPosition']>[1]
@@ -82,6 +85,59 @@ describe('LocationProvider geolocation errors', () => {
     renderWithProviders(onError);
     await waitFor(() => {
       expect(onError).toHaveBeenCalledWith(en.errors.geolocation.timeout);
+    });
+  });
+});
+
+describe('LocationProvider distances', () => {
+  it('counts meetings at the exact location in every distance option', async () => {
+    const getCurrentPosition = vi.fn((success: PositionCallback) => {
+      success({
+        coords: { latitude: 37.3, longitude: -121.8 },
+      } as GeolocationPosition);
+    });
+    Object.defineProperty(window.navigator, 'geolocation', {
+      configurable: true,
+      value: { getCurrentPosition },
+    });
+
+    const onResult = vi.fn();
+
+    function DistanceReader() {
+      const { calculateDistances } = useLocation();
+      useEffect(() => {
+        const { distanceIndex } = calculateDistances({
+          exact: {
+            latitude: 37.3,
+            longitude: -121.8,
+            name: 'Exact',
+            slug: 'exact',
+          } as Meeting,
+          unknown: { name: 'Unknown', slug: 'unknown' } as Meeting,
+        });
+        onResult(distanceIndex.map(({ slugs }) => slugs));
+      }, [calculateDistances]);
+      return null;
+    }
+
+    render(
+      <MemoryRouter initialEntries={['/?mode=me']}>
+        <ErrorProvider>
+          <SettingsProvider>
+            <InputProvider>
+              <LocationProvider>
+                <DistanceReader />
+              </LocationProvider>
+            </InputProvider>
+          </SettingsProvider>
+        </ErrorProvider>
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(onResult).toHaveBeenLastCalledWith(
+        defaults.distance_options.map(() => ['exact'])
+      );
     });
   });
 });

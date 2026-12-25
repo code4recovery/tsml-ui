@@ -20,11 +20,13 @@ import { Alert, Controls, DynamicHeight, Loading, Map, Table, Title } from './';
 
 export default function TsmlUI({
   google,
+  locationiq,
   settings: userSettings,
   src,
   timezone,
 }: {
   google?: string;
+  locationiq?: string;
   settings?: TSMLReactConfig;
   src?: string;
   timezone?: string;
@@ -43,7 +45,7 @@ export default function TsmlUI({
 
   return (
     <ErrorProvider>
-      <SettingsProvider userSettings={userSettings}>
+      <SettingsProvider locationiq={locationiq} userSettings={userSettings}>
         <InputProvider>
           <LocationProvider>
             <DataProvider google={google} src={src} timezone={timezone}>

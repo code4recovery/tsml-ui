@@ -130,11 +130,20 @@ export default function Table() {
           ))}
         </div>
       );
-    } else if (key === 'distance' && meeting.distance) {
+    } else if (key === 'distance' && meeting.distance !== undefined) {
+      const unit = strings[settings.distance_unit];
+      // meeting is at the searched location
+      if (meeting.distance === 0) {
+        return (
+          <span aria-label={`0 ${unit}`} role="img" title={`0 ${unit}`}>
+            <Icon icon="geo" />
+          </span>
+        );
+      }
       return (
         <div>
           <span>{meeting.distance.toLocaleString(navigator.language)}</span>
-          <small>{strings[settings.distance_unit]}</small>
+          <small>{unit}</small>
         </div>
       );
     } else if (key === 'location') {

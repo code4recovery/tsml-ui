@@ -135,3 +135,54 @@ export const dropdownButtonLastCss = css`
   border-bottom-left-radius: 0 !important;
   margin-left: -1px !important;
 `;
+
+export const locationAutocompleteCss = css`
+  width: max-content;
+  max-width: min(420px, calc(100vw - 2rem));
+
+  .tsml-location-autocomplete {
+    &__option {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.125rem;
+      padding: 0.5rem 1rem;
+      cursor: pointer;
+      color: var(--text);
+      font-size: var(--font-size);
+      text-align: left;
+      white-space: normal;
+      overflow-wrap: anywhere;
+
+      &[data-active='true'] {
+        background-color: ${color.dark};
+        color: var(--background);
+      }
+
+      &[data-active='false']:hover {
+        background-color: ${color.medium};
+      }
+    }
+
+    &__name,
+    &__address {
+      width: 100%;
+    }
+
+    &__name {
+      font-weight: 500;
+      line-height: 1.4;
+    }
+
+    &__address {
+      font-size: 0.85em;
+      line-height: 1.4;
+      opacity: 0.75;
+    }
+  }
+
+  @media (max-width: 576px) {
+    width: 100%;
+    max-width: 100%;
+  }
+`;

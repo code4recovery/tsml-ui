@@ -13,12 +13,15 @@ describe('settings', () => {
     languageGetter = vi.spyOn(window.navigator, 'language', 'get');
   });
 
-  const renderSettings = (userSettings?: Partial<TSMLReactConfig>) => {
+  const renderSettings = (
+    userSettings?: Partial<TSMLReactConfig>,
+    locationiq?: string
+  ) => {
     return renderHook(() => useSettings(), {
       wrapper: ({ children }) =>
         createElement(
           SettingsProvider,
-          { userSettings: userSettings as TSMLReactConfig },
+          { locationiq, userSettings: userSettings as TSMLReactConfig },
           children
         ),
     });
@@ -120,5 +123,54 @@ describe('settings', () => {
     languageGetter.mockReturnValue('es-MX');
     renderSettings();
     expect(defaults.language).toBe('en');
+  });
+  
+  it('disables location autocomplete by default', () => {
+    const { result } = renderSettings();
+
+    expect(result.current.settings.locationiq_api_key).toBe('');
+  });
+
+  it('trims the LocationIQ API key', () => {
+    const { result } = renderSettings({
+      locationiq_api_key: '  test-api-key  ',
+    });
+
+    expect(result.current.settings.locationiq_api_key).toBe(
+      'test-api-key'
+    );
+  });
+
+  it('uses the data-locationiq key without other configuration', () => {
+    const { result } = renderSettings(undefined, ' attribute-key ');
+
+    expect(result.current.settings.locationiq_api_key).toBe('attribute-key');
+    expect(defaults.locationiq_api_key).toBe('');
+  });
+
+  it('prefers the data-locationiq key over tsml_react_config', () => {
+    const { result } = renderSettings(
+      { locationiq_api_key: 'config-key' },
+      'attribute-key'
+    );
+
+    expect(result.current.settings.locationiq_api_key).toBe('attribute-key');
+  });
+
+  it('falls back to tsml_react_config when data-locationiq is blank', () => {
+    const { result } = renderSettings(
+      { locationiq_api_key: 'config-key' },
+      ' '
+    );
+
+    expect(result.current.settings.locationiq_api_key).toBe('config-key');
+  });
+
+  it('rejects an invalid LocationIQ API key type', () => {
+    const { result } = renderSettings({
+      locationiq_api_key: 123,
+    } as unknown as Partial<TSMLReactConfig>);
+
+    expect(result.current.settings.locationiq_api_key).toBe('');
   });
 });
