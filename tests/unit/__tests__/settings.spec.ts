@@ -121,4 +121,77 @@ describe('settings', () => {
     renderSettings();
     expect(defaults.language).toBe('en');
   });
+  
+  it('disables location autocomplete by default', () => {
+    const { result } = renderSettings();
+
+    expect(result.current.settings.locationiq_api_key).toBe('');
+    expect(result.current.settings.locationiq_countrycodes).toEqual([]);
+  });
+
+  it('trims the LocationIQ API key', () => {
+    const { result } = renderSettings({
+      locationiq_api_key: '  test-api-key  ',
+    });
+
+    expect(result.current.settings.locationiq_api_key).toBe(
+      'test-api-key'
+    );
+  });
+
+  it('normalises LocationIQ country codes', () => {
+    const { result } = renderSettings({
+      locationiq_countrycodes: [' AU ', 'NZ', 'Us', 'gb'],
+    });
+
+    expect(result.current.settings.locationiq_countrycodes).toEqual([
+      'au',
+      'nz',
+      'us',
+      'gb',
+    ]);
+  });
+
+  it('discards invalid LocationIQ country codes', () => {
+    const { result } = renderSettings({
+      locationiq_countrycodes: [
+        'AU',
+        '',
+        'AUS',
+        '1a',
+        'a1',
+        '123',
+        null,
+        42,
+        false,
+        'NZ',
+      ] as unknown as string[],
+    });
+
+    expect(result.current.settings.locationiq_countrycodes).toEqual([
+      'au',
+      'nz',
+    ]);
+  });
+
+  it('rejects invalid LocationIQ configuration types', () => {
+    const { result } = renderSettings({
+      locationiq_api_key: 123,
+      locationiq_countrycodes: 'au,nz',
+    } as unknown as Partial<TSMLReactConfig>);
+
+    expect(result.current.settings.locationiq_api_key).toBe('');
+    expect(result.current.settings.locationiq_countrycodes).toEqual([]);
+  });
+
+  it('does not mutate the supplied LocationIQ country codes', () => {
+    const countrycodes = [' AU ', 'NZ'];
+
+    renderSettings({
+      locationiq_countrycodes: countrycodes,
+    });
+
+    expect(countrycodes).toEqual([' AU ', 'NZ']);
+    expect(defaults.locationiq_countrycodes).toEqual([]);
+  });
 });

@@ -113,4 +113,64 @@ describe('LocationAutocomplete', () => {
       block: 'nearest',
     });
   });
+  
+    it('renders a suggestion without a secondary address', () => {
+    const suggestion = {
+      name: 'Canberra',
+      address: '',
+      label: 'Canberra',
+    };
+
+    render(
+      <LocationAutocomplete
+        id="locations"
+        label="Near location"
+        suggestions={[suggestion]}
+        activeSuggestion={-1}
+        onSelect={vi.fn()}
+      />
+    );
+
+    expect(screen.getAllByRole('option')).toHaveLength(1);
+    expect(screen.getByRole('option').textContent?.trim()).toBe(
+      'Canberra'
+    );
+  });
+
+  it('prevents mouse down from moving focus away from the input', () => {
+    const onSelect = vi.fn();
+
+    render(
+      <LocationAutocomplete
+        id="locations"
+        label="Near location"
+        suggestions={suggestions}
+        activeSuggestion={-1}
+        onSelect={onSelect}
+      />
+    );
+
+    const option = screen.getAllByRole('option')[0];
+
+    expect(fireEvent.mouseDown(option)).toBe(false);
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+
+  it('selects the correct suggestion when multiple options exist', () => {
+    const onSelect = vi.fn();
+
+    render(
+      <LocationAutocomplete
+        id="locations"
+        label="Near location"
+        suggestions={suggestions}
+        activeSuggestion={-1}
+        onSelect={onSelect}
+      />
+    );
+
+    fireEvent.click(screen.getAllByRole('option')[1]);
+
+    expect(onSelect).toHaveBeenCalledExactlyOnceWith(suggestions[1]);
+  });
 });
