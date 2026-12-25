@@ -1,9 +1,23 @@
-import { FormEvent, MouseEvent, useEffect, useRef, useState } from 'react';
+import {
+  FormEvent,
+  KeyboardEvent,
+  MouseEvent,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from 'react';
 
 import { useNavigate } from 'react-router-dom';
 
 import { analyticsEvent, formatSearch, formatUrl } from '../helpers';
-import { useData, useInput, useSettings } from '../hooks';
+import {
+  useData,
+  useInput,
+  useLocationAutocomplete,
+  useSettings,
+} from '../hooks';
+import type { LocationSuggestion } from '../helpers';
 import {
   controlsCss,
   controlsGroupFirstCss,
@@ -17,6 +31,7 @@ import {
 } from '../styles';
 
 import Dropdown from './Dropdown';
+import LocationAutocomplete from './LocationAutocomplete';
 
 export default function Controls() {
   const { capabilities, meetings, slugs } = useData();
@@ -26,6 +41,24 @@ export default function Controls() {
   const { input } = useInput();
   const [search, setSearch] = useState(input.search);
   const searchInput = useRef<HTMLInputElement>(null);
+
+  const [autocompleteOpen, setAutocompleteOpen] = useState(false);
+  const [activeSuggestion, setActiveSuggestion] = useState(-1);
+
+  const autocompleteId = useId();
+
+  const autocompleteEnabled =
+    input.mode === 'location' && Boolean(settings.locationiq_api_key);
+
+  const { suggestions } = useLocationAutocomplete(
+    search,
+    settings.locationiq_api_key,
+    autocompleteEnabled && autocompleteOpen,
+    settings.locationiq_countrycodes.join(',')
+  );
+
+  const showSuggestions =
+    autocompleteEnabled && autocompleteOpen && suggestions.length > 0;
 
   // get available search options based on capabilities
   const modes = settings.modes
@@ -92,8 +125,36 @@ export default function Controls() {
   }, [input.search]);
 
   // close current dropdown (on body click)
+  const closeAutocomplete = () => {
+    setAutocompleteOpen(false);
+    setActiveSuggestion(-1);
+  };
+
+  // close current dropdown (on body click)
   const closeDropdown = () => {
     setDropdown(undefined);
+    closeAutocomplete();
+  };
+
+  // submit a location search
+  const submitLocationSearch = (value: string) => {
+    closeAutocomplete();
+
+    if (!value) {
+      slugs.forEach(slug => {
+        meetings[slug].distance = undefined;
+      });
+    }
+
+    navigate(formatUrl({ ...input, search: value }, settings));
+  };
+
+  // apply a location suggestion through the existing location search
+  const selectSuggestion = (suggestion: LocationSuggestion) => {
+    const value = formatSearch(suggestion.label);
+
+    setSearch(value);
+    submitLocationSearch(value);
   };
 
   // near location search
@@ -102,18 +163,49 @@ export default function Controls() {
 
     if (input.mode !== 'location') return;
 
-    if (!search) {
-      slugs.forEach(slug => {
-        meetings[slug].distance = undefined;
-      });
+    submitLocationSearch(search);
+  };
+
+  const handleSearchKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (!autocompleteEnabled || e.nativeEvent.isComposing) return;
+
+    if (e.key === 'Escape' && autocompleteOpen) {
+      e.preventDefault();
+      closeAutocomplete();
+      return;
     }
 
-    navigate(formatUrl({ ...input, search }, settings));
+    if (!showSuggestions) return;
+
+    switch (e.key) {
+      case 'ArrowDown':
+        e.preventDefault();
+        setActiveSuggestion(previous =>
+          previous < suggestions.length - 1 ? previous + 1 : 0
+        );
+        break;
+
+      case 'ArrowUp':
+        e.preventDefault();
+        setActiveSuggestion(previous =>
+          previous > 0 ? previous - 1 : suggestions.length - 1
+        );
+        break;
+
+      case 'Enter':
+        if (activeSuggestion >= 0 && suggestions[activeSuggestion]) {
+          e.preventDefault();
+          selectSuggestion(suggestions[activeSuggestion]);
+        }
+        break;
+    }
   };
 
   // set search mode dropdown and reset distances
   const setMode = (e: MouseEvent, mode: 'search' | 'location' | 'me') => {
     e.preventDefault();
+
+    closeAutocomplete();
 
     slugs.forEach(slug => {
       meetings[slug].distance = undefined;
@@ -149,11 +241,30 @@ export default function Controls() {
         <fieldset role="group">
           <input
             aria-label={strings.modes[input.mode]}
+            aria-autocomplete={autocompleteEnabled ? 'list' : undefined}
+            aria-controls={showSuggestions ? autocompleteId : undefined}
+            aria-expanded={autocompleteEnabled ? showSuggestions : undefined}
+            aria-activedescendant={
+              showSuggestions &&
+              activeSuggestion >= 0 &&
+              activeSuggestion < suggestions.length
+                ? `${autocompleteId}-${activeSuggestion}`
+                : undefined
+            }
+            autoComplete={autocompleteEnabled ? 'off' : undefined}
             css={modes.length > 1 ? controlsInputFirstCss : controlsInputCss}
             disabled={input.mode === 'me'}
-            onChange={e => setSearch(formatSearch(e.target.value))}
+            onChange={e => {
+              setSearch(formatSearch(e.target.value));
+              setActiveSuggestion(-1);
+              setAutocompleteOpen(autocompleteEnabled);
+              setDropdown(undefined);
+            }}
+            onKeyDown={handleSearchKeyDown}
+            onBlur={closeAutocomplete}
             placeholder={strings.modes[input.mode]}
             ref={searchInput}
+            role={autocompleteEnabled ? 'combobox' : undefined}
             spellCheck="false"
             type="search"
             value={search}
@@ -171,6 +282,17 @@ export default function Controls() {
             />
           )}
         </fieldset>
+
+        {showSuggestions && (
+          <LocationAutocomplete
+            id={autocompleteId}
+            label={strings.modes.location}
+            suggestions={suggestions}
+            activeSuggestion={activeSuggestion}
+            onSelect={selectSuggestion}
+          />
+        )}
+
         {modes.length > 1 && (
           <div
             css={controlsSearchDropdownCss}
