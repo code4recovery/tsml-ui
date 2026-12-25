@@ -65,7 +65,6 @@ export const defaults: TSMLReactConfig = {
   ],
   language: 'en', // fallback language
   locationiq_api_key: '',
-  locationiq_countrycodes: [],
   map: {
     markers: {
       geocode: {
@@ -153,15 +152,6 @@ export const SettingsProvider = ({
       (typeof settings.locationiq_api_key === 'string'
         ? settings.locationiq_api_key.trim()
         : '');
-
-    settings.locationiq_countrycodes = Array.isArray(
-      settings.locationiq_countrycodes
-    )
-      ? settings.locationiq_countrycodes
-          .filter((code): code is string => typeof code === 'string')
-          .map(code => code.trim().toLowerCase())
-          .filter(code => /^[a-z]{2}$/.test(code))
-      : [];
 
     // columns can be specified to override the default
     if (userSettings) {

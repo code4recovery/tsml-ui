@@ -61,7 +61,6 @@ export default function Controls() {
     search,
     settings.locationiq_api_key,
     autocompleteEnabled && autocompleteOpen,
-    settings.locationiq_countrycodes.join(','),
     formatViewbox(bounds)
   );
 

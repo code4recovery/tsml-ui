@@ -30,7 +30,6 @@ const TAGS = [
 export async function locationAutocomplete(
   query: string,
   apiKey: string,
-  countrycodes = '',
   signal?: AbortSignal,
   viewbox = ''
 ): Promise<LocationSuggestion[]> {
@@ -41,10 +40,6 @@ export async function locationAutocomplete(
     q: query,
     tag: TAGS.join(','),
   });
-
-  if (countrycodes) {
-    params.set('countrycodes', countrycodes);
-  }
 
   // viewbox has no effect on results unless bounded is also set
   if (viewbox) {

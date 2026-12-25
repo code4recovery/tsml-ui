@@ -10,7 +10,6 @@ export function useLocationAutocomplete(
   query: string,
   apiKey: string,
   enabled = false,
-  countrycodes = '',
   viewbox = ''
 ) {
   const [suggestions, setSuggestions] = useState<LocationSuggestion[]>([]);
@@ -31,7 +30,6 @@ export function useLocationAutocomplete(
         const results = await locationAutocomplete(
           normalizedQuery,
           apiKey,
-          countrycodes,
           controller.signal,
           viewbox
         );
@@ -51,7 +49,7 @@ export function useLocationAutocomplete(
       clearTimeout(timer);
       controller.abort();
     };
-  }, [normalizedQuery, apiKey, enabled, countrycodes, viewbox]);
+  }, [normalizedQuery, apiKey, enabled, viewbox]);
 
   return { suggestions };
 }

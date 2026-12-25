@@ -181,23 +181,6 @@ describe('<Controls />', () => {
       'Syd',
       'test-api-key',
       true,
-      '',
-      ''
-    );
-  });
-
-  it('passes configured country restrictions to autocomplete', () => {
-    renderControls({
-      locationiq_countrycodes: ['AU', 'NZ'],
-    });
-
-    openSuggestions();
-
-    expect(mocks.useLocationAutocomplete).toHaveBeenLastCalledWith(
-      'Syd',
-      'test-api-key',
-      true,
-      'au,nz',
       ''
     );
   });
@@ -215,7 +198,6 @@ describe('<Controls />', () => {
       'Syd',
       'test-api-key',
       true,
-      '',
       '149.75000,-34.25000,152.25000,-32.75000'
     );
   });

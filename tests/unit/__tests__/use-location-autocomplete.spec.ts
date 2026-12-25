@@ -85,7 +85,6 @@ describe('useLocationAutocomplete', () => {
     expect(autocomplete).toHaveBeenCalledWith(
       'Sydney',
       'test-key',
-      '',
       expect.any(AbortSignal),
       ''
     );
@@ -95,7 +94,7 @@ describe('useLocationAutocomplete', () => {
     autocomplete.mockResolvedValue([sydney]);
 
     const { result } = renderHook(() =>
-      useLocationAutocomplete('Sydney', 'test-key', true, 'au')
+      useLocationAutocomplete('Sydney', 'test-key', true)
     );
 
     await advanceTimer(600);
@@ -104,7 +103,6 @@ describe('useLocationAutocomplete', () => {
     expect(autocomplete).toHaveBeenCalledWith(
       'Sydney',
       'test-key',
-      'au',
       expect.any(AbortSignal),
       ''
     );
@@ -113,7 +111,7 @@ describe('useLocationAutocomplete', () => {
   it('requests again when the viewbox changes', async () => {
     const { rerender } = renderHook(
       viewbox =>
-        useLocationAutocomplete('Sydney', 'test-key', true, '', viewbox),
+        useLocationAutocomplete('Sydney', 'test-key', true, viewbox),
       { initialProps: '' }
     );
 
@@ -127,7 +125,6 @@ describe('useLocationAutocomplete', () => {
     expect(autocomplete).toHaveBeenLastCalledWith(
       'Sydney',
       'test-key',
-      '',
       expect.any(AbortSignal),
       '150,-34,152,-33'
     );
@@ -141,7 +138,7 @@ describe('useLocationAutocomplete', () => {
 
     await advanceTimer(600);
 
-    const signal = autocomplete.mock.calls[0][3];
+    const signal = autocomplete.mock.calls[0][2];
 
     rerender(false);
 

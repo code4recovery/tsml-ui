@@ -25,12 +25,12 @@ describe('locationAutocomplete', () => {
     ]);
   });
 
-  it('includes the query, API key, limit and country codes', async () => {
+  it('includes the query, API key and limit', async () => {
     const fetchMock = vi.fn().mockResolvedValue(Response.json([]));
 
     vi.stubGlobal('fetch', fetchMock);
 
-    await locationAutocomplete('Café & Park', 'test-key', 'au,nz');
+    await locationAutocomplete('Café & Park', 'test-key');
 
     const url = new URL(fetchMock.mock.calls[0][0]);
 
@@ -39,7 +39,6 @@ describe('locationAutocomplete', () => {
     expect(url.searchParams.get('q')).toBe('Café & Park');
     expect(url.searchParams.get('key')).toBe('test-key');
     expect(url.searchParams.get('limit')).toBe('5');
-    expect(url.searchParams.get('countrycodes')).toBe('au,nz');
   });
 
   it('requests places and points of interest without duplicates', async () => {
@@ -59,18 +58,6 @@ describe('locationAutocomplete', () => {
     expect(tags?.some(tag => tag.startsWith('shop:'))).toBe(false);
   });
 
-  it('omits empty country codes', async () => {
-    const fetchMock = vi.fn().mockResolvedValue(Response.json([]));
-
-    vi.stubGlobal('fetch', fetchMock);
-
-    await locationAutocomplete('Sydney', 'test-key');
-
-    const url = new URL(fetchMock.mock.calls[0][0]);
-
-    expect(url.searchParams.has('countrycodes')).toBe(false);
-  });
-
   it('restricts results to the viewbox', async () => {
     const fetchMock = vi.fn().mockResolvedValue(Response.json([]));
 
@@ -79,7 +66,6 @@ describe('locationAutocomplete', () => {
     await locationAutocomplete(
       'Sydney',
       'test-key',
-      '',
       undefined,
       '150,-34,152,-33'
     );
@@ -109,7 +95,7 @@ describe('locationAutocomplete', () => {
 
     vi.stubGlobal('fetch', fetchMock);
 
-    await locationAutocomplete('Sydney', 'test-key', '', controller.signal);
+    await locationAutocomplete('Sydney', 'test-key', controller.signal);
 
     expect(fetchMock).toHaveBeenCalledWith(expect.any(String), {
       signal: controller.signal,

@@ -33,15 +33,6 @@ mode. To enable it, add a LocationIQ API key to your embed code.
 You can also set the key as `locationiq_api_key` in `tsml_react_config`.
 If both are present, `data-locationiq` is used.
 
-You can optionally restrict suggestions to specific countries using
-two-letter country codes.
-
-```js
-var tsml_react_config = {
-  locationiq_countrycodes: ['us', 'ca', 'au'],
-};
-```
-
 Suggestions include cities, neighborhoods, postal codes and major points
 of interest such as parks, stations, hospitals and universities.
 Businesses and street addresses are not suggested, but any address can
