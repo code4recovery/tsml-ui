@@ -39,6 +39,13 @@ const mockFilterState = {
   waitingForFilter: false,
 };
 
+const mockCapabilities = { distance: false, location: true, region: true };
+
+const mockLocationState = {
+  latitude: null as number | null,
+  longitude: null as number | null,
+};
+
 const mockErrorState = { error: null as string | null };
 
 vi.mock('../../../src/hooks', async () => {
@@ -46,14 +53,14 @@ vi.mock('../../../src/hooks', async () => {
   return {
     ...originalModule,
     useData: () => ({
-      capabilities: { distance: false, location: true, region: true },
+      capabilities: mockCapabilities,
       meetings: mockMeetings,
       waitingForData: false,
     }),
     useError: () => mockErrorState,
     useFilter: () => mockFilterState,
     useInput: () => ({ input: {} }),
-    useLocation: () => ({ latitude: null, longitude: null }),
+    useLocation: () => mockLocationState,
   };
 });
 
@@ -116,6 +123,10 @@ describe('<Table />', () => {
     mockFilterState.filteredSlugs = Object.keys(mockMeetings);
     mockFilterState.inProgress = [];
     mockErrorState.error = null;
+    mockCapabilities.distance = false;
+    mockLocationState.latitude = null;
+    mockLocationState.longitude = null;
+    delete mockMeetings['meeting-1'].distance;
   });
 
   it('renders null when filteredSlugs is empty', () => {
@@ -154,6 +165,18 @@ describe('<Table />', () => {
     // The main tbody rows equal filteredSlugs.length (no padding because start===0)
     const rows = document.querySelectorAll('tbody tr');
     expect(rows.length).toBe(mockFilterState.filteredSlugs.length);
+  });
+
+  it('shows a pin for a distance of zero but leaves unknown distances blank', () => {
+    mockCapabilities.distance = true;
+    mockLocationState.latitude = 37;
+    mockLocationState.longitude = -121;
+    mockMeetings['meeting-1'].distance = 0;
+    renderTable();
+    const cells = document.querySelectorAll('td.tsml-distance');
+    expect(cells[0].querySelector('[data-testid="icon-geo"]')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: '0 mi' })).toBeInTheDocument();
+    expect(cells[1].innerHTML).toBe('');
   });
 
   it('renders in-progress tbody when inProgress is non-empty', () => {

@@ -125,12 +125,7 @@ export const FilterProvider = ({ children }: PropsWithChildren) => {
               meeting,
               settings
             );
-            if (distance === undefined) return false;
-            return (
-              distance <= input.distance! &&
-              meeting.latitude !== latitude &&
-              meeting.longitude !== longitude
-            );
+            return distance !== undefined && distance <= input.distance!;
           })
         );
       }

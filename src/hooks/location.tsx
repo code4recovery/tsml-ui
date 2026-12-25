@@ -182,7 +182,7 @@ export const LocationProvider = ({ children }: PropsWithChildren) => {
         }
 
         for (const option of settings.distance_options) {
-          if (meeting.distance && meeting.distance <= option) {
+          if (meeting.distance !== undefined && meeting.distance <= option) {
             (distances[option] as string[]).push(meeting.slug);
           }
         }
