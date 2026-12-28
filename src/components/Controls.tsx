@@ -36,6 +36,7 @@ import {
   dropdownCss,
 } from '../styles';
 
+import ActiveFilters from './ActiveFilters';
 import Dropdown from './Dropdown';
 import LocationAutocomplete from './LocationAutocomplete';
 
@@ -208,6 +209,22 @@ export default function Controls() {
     }
   };
 
+  // reset search, mode, and filters
+  const clearAll = (cleared: TSMLReactConfig['defaults']) => {
+    closeAutocomplete();
+
+    slugs.forEach(slug => {
+      meetings[slug].distance = undefined;
+    });
+
+    // discard text that was typed but not submitted
+    if (input.search === cleared.search) {
+      setSearch(cleared.search);
+    }
+
+    navigate(formatUrl({ ...cleared }, settings));
+  };
+
   // set search mode dropdown and reset distances
   const setMode = (e: MouseEvent, mode: 'search' | 'location' | 'me') => {
     e.preventDefault();
@@ -243,122 +260,127 @@ export default function Controls() {
   };
 
   return !slugs.length ? null : (
-    <div css={controlsCss}>
-      <form onSubmit={locationSearch} css={dropdownCss}>
-        <fieldset role="group">
-          <input
-            aria-label={strings.modes[input.mode]}
-            aria-autocomplete={autocompleteEnabled ? 'list' : undefined}
-            aria-controls={showSuggestions ? autocompleteId : undefined}
-            aria-expanded={autocompleteEnabled ? showSuggestions : undefined}
-            aria-activedescendant={
-              showSuggestions &&
-              activeSuggestion >= 0 &&
-              activeSuggestion < suggestions.length
-                ? `${autocompleteId}-${activeSuggestion}`
-                : undefined
-            }
-            autoComplete={autocompleteEnabled ? 'off' : undefined}
-            css={modes.length > 1 ? controlsInputFirstCss : controlsInputCss}
-            disabled={input.mode === 'me'}
-            onChange={e => {
-              setSearch(formatSearch(e.target.value));
-              setActiveSuggestion(-1);
-              setAutocompleteOpen(autocompleteEnabled);
-              setDropdown(undefined);
-            }}
-            onKeyDown={handleSearchKeyDown}
-            onBlur={closeAutocomplete}
-            placeholder={strings.modes[input.mode]}
-            ref={searchInput}
-            role={autocompleteEnabled ? 'combobox' : undefined}
-            spellCheck="false"
-            type="search"
-            value={search}
-          />
-          <input type="submit" hidden css={controlsInputSearchSubmitCss} />
-          {modes.length > 1 && (
-            <button
+    <>
+      <div css={controlsCss}>
+        <form onSubmit={locationSearch} css={dropdownCss}>
+          <fieldset role="group">
+            <input
               aria-label={strings.modes[input.mode]}
-              css={dropdownButtonLastCss}
-              onClick={e => {
-                setDropdown(dropdown === 'search' ? undefined : 'search');
-                e.stopPropagation();
+              aria-autocomplete={autocompleteEnabled ? 'list' : undefined}
+              aria-controls={showSuggestions ? autocompleteId : undefined}
+              aria-expanded={autocompleteEnabled ? showSuggestions : undefined}
+              aria-activedescendant={
+                showSuggestions &&
+                activeSuggestion >= 0 &&
+                activeSuggestion < suggestions.length
+                  ? `${autocompleteId}-${activeSuggestion}`
+                  : undefined
+              }
+              autoComplete={autocompleteEnabled ? 'off' : undefined}
+              css={modes.length > 1 ? controlsInputFirstCss : controlsInputCss}
+              disabled={input.mode === 'me'}
+              onChange={e => {
+                setSearch(formatSearch(e.target.value));
+                setActiveSuggestion(-1);
+                setAutocompleteOpen(autocompleteEnabled);
+                setDropdown(undefined);
               }}
-              type="button"
+              onKeyDown={handleSearchKeyDown}
+              onBlur={closeAutocomplete}
+              placeholder={strings.modes[input.mode]}
+              ref={searchInput}
+              role={autocompleteEnabled ? 'combobox' : undefined}
+              spellCheck="false"
+              type="search"
+              value={search}
+            />
+            <input type="submit" hidden css={controlsInputSearchSubmitCss} />
+            {modes.length > 1 && (
+              <button
+                aria-label={strings.modes[input.mode]}
+                css={dropdownButtonLastCss}
+                onClick={e => {
+                  setDropdown(dropdown === 'search' ? undefined : 'search');
+                  e.stopPropagation();
+                }}
+                type="button"
+              />
+            )}
+          </fieldset>
+
+          {showSuggestions && (
+            <LocationAutocomplete
+              id={autocompleteId}
+              label={strings.modes.location}
+              suggestions={suggestions}
+              activeSuggestion={activeSuggestion}
+              onSelect={selectSuggestion}
             />
           )}
-        </fieldset>
 
-        {showSuggestions && (
-          <LocationAutocomplete
-            id={autocompleteId}
-            label={strings.modes.location}
-            suggestions={suggestions}
-            activeSuggestion={activeSuggestion}
-            onSelect={selectSuggestion}
+          {modes.length > 1 && (
+            <div
+              css={controlsSearchDropdownCss}
+              style={{
+                display: dropdown === 'search' ? 'block' : 'none',
+              }}
+            >
+              {modes.map(mode => (
+                <div
+                  className="tsml-dropdown__item"
+                  data-active={input.mode === mode}
+                  key={mode}
+                >
+                  <button
+                    className="tsml-dropdown__button"
+                    onClick={e => setMode(e, mode)}
+                  >
+                    {strings.modes[mode]}
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </form>
+        {input.mode !== 'search' && (
+          <Dropdown
+            defaultValue={strings.distance_any}
+            filter="distance"
+            open={dropdown === 'distance'}
+            setDropdown={setDropdown}
           />
         )}
-
-        {modes.length > 1 && (
-          <div
-            css={controlsSearchDropdownCss}
-            style={{
-              display: dropdown === 'search' ? 'block' : 'none',
-            }}
-          >
-            {modes.map(mode => (
-              <div
-                className="tsml-dropdown__item"
-                data-active={input.mode === mode}
-                key={mode}
+        {dropdowns.map(filter => (
+          <div key={filter}>
+            <Dropdown
+              defaultValue={
+                strings[`${filter}_any` as keyof typeof strings] as string
+              }
+              filter={filter}
+              open={dropdown === filter}
+              setDropdown={setDropdown}
+            />
+          </div>
+        ))}
+        {canShowViews && (
+          <div role="group">
+            {views.map((view, index) => (
+              <button
+                css={index ? controlsGroupLastCss : controlsGroupFirstCss}
+                data-active={input.view === view}
+                key={view}
+                onClick={() =>
+                  navigate(formatUrl({ ...input, view }, settings))
+                }
+                type="button"
               >
-                <button
-                  className="tsml-dropdown__button"
-                  onClick={e => setMode(e, mode)}
-                >
-                  {strings.modes[mode]}
-                </button>
-              </div>
+                {strings.views[view]}
+              </button>
             ))}
           </div>
         )}
-      </form>
-      {input.mode !== 'search' && (
-        <Dropdown
-          defaultValue={strings.distance_any}
-          filter="distance"
-          open={dropdown === 'distance'}
-          setDropdown={setDropdown}
-        />
-      )}
-      {dropdowns.map(filter => (
-        <div key={filter}>
-          <Dropdown
-            defaultValue={
-              strings[`${filter}_any` as keyof typeof strings] as string
-            }
-            filter={filter}
-            open={dropdown === filter}
-            setDropdown={setDropdown}
-          />
-        </div>
-      ))}
-      {canShowViews && (
-        <div role="group">
-          {views.map((view, index) => (
-            <button
-              css={index ? controlsGroupLastCss : controlsGroupFirstCss}
-              data-active={input.view === view}
-              key={view}
-              onClick={() => navigate(formatUrl({ ...input, view }, settings))}
-              type="button"
-            >
-              {strings.views[view]}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
+      </div>
+      <ActiveFilters onClear={clearAll} />
+    </>
   );
 }

@@ -1,8 +1,10 @@
 import {
   Dispatch,
   Fragment,
+  KeyboardEvent,
   MouseEvent,
   SetStateAction,
+  useRef,
   useState,
 } from 'react';
 
@@ -17,6 +19,8 @@ import {
 } from '../hooks';
 import { dropdownButtonCss, dropdownCss } from '../styles';
 import type { Index } from '../types';
+
+import TypeOptions from './TypeOptions';
 
 export default function Dropdown({
   defaultValue,
@@ -42,6 +46,7 @@ export default function Dropdown({
         : []
       : (input[filter as keyof typeof input] as string[]);
   const [expanded, setExpanded] = useState<string[]>([]);
+  const button = useRef<HTMLButtonElement>(null);
 
   // handle expand toggle
   const toggleExpanded = (e: MouseEvent<HTMLButtonElement>, key: string) => {
@@ -71,7 +76,7 @@ export default function Dropdown({
       );
     } else {
       // add or remove from filters
-      let currentValues = input[filter] as string[];
+      let currentValues = [...(input[filter] as string[])];
 
       if (value) {
         const index = currentValues.indexOf(value);
@@ -145,13 +150,20 @@ export default function Dropdown({
     );
   };
 
-  // separate section above the other items
-  const special = {
-    type: ['active', 'in-person', 'online'],
+  // the types menu stays open while selecting, so it needs a keyboard way out
+  const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== 'Escape' || !open) return;
+    setDropdown(undefined);
+    button.current?.focus();
   };
 
+  const label =
+    filter === 'type' && values.length > 2
+      ? i18n(strings.type_multiple, { count: values.length })
+      : values.map(value => getIndexByKey(options, value)?.name).join(' + ');
+
   return (
-    <div css={dropdownCss}>
+    <div css={dropdownCss} onKeyDown={handleKeyDown}>
       <button
         aria-expanded={open}
         css={dropdownButtonCss}
@@ -161,46 +173,33 @@ export default function Dropdown({
           setDropdown(open ? undefined : filter);
           e.stopPropagation();
         }}
+        ref={button}
       >
-        {values?.length && options?.length
-          ? values.map(value => getIndexByKey(options, value)?.name).join(' + ')
-          : defaultValue}
+        {values?.length && options?.length ? label : defaultValue}
       </button>
       <div
         aria-labelledby={filter}
         className="tsml-dropdown"
+        // keep the types menu open while selecting
+        onClick={filter === 'type' ? e => e.stopPropagation() : undefined}
         style={{ display: open ? 'block' : 'none' }}
       >
-        <div data-active={!values.length} className="tsml-dropdown__item">
-          <button
-            className="tsml-dropdown__button"
-            onClick={e => setFilter(e, filter, undefined)}
-          >
-            {defaultValue}
-          </button>
-        </div>
-        {[
-          options
-            ?.filter(option =>
-              special[filter as keyof typeof special]?.includes(option.key)
-            )
-            .sort(
-              (a, b) =>
-                special[filter as keyof typeof special]?.indexOf(a.key) -
-                special[filter as keyof typeof special]?.indexOf(b.key)
-            ),
-          options?.filter(
-            option =>
-              !special[filter as keyof typeof special]?.includes(option.key)
-          ),
-        ]
-          .filter(e => e.length)
-          .map((group, index) => (
-            <Fragment key={index}>
-              <hr />
-              {group.map(option => renderDropdownItem(option))}
-            </Fragment>
-          ))}
+        {filter === 'type' ? (
+          <TypeOptions />
+        ) : (
+          <>
+            <div data-active={!values.length} className="tsml-dropdown__item">
+              <button
+                className="tsml-dropdown__button"
+                onClick={e => setFilter(e, filter, undefined)}
+              >
+                {defaultValue}
+              </button>
+            </div>
+            {!!options?.length && <hr />}
+            {options?.map(option => renderDropdownItem(option))}
+          </>
+        )}
       </div>
     </div>
   );

@@ -103,16 +103,19 @@ describe('loadMeetingData', () => {
       ],
       type: [
         {
+          group: 'attendance',
           key: 'active',
           name: 'Active',
           slugs: ['test-meeting', 'other-meeting'],
         },
         {
+          group: 'attendance',
           key: 'in-person',
           name: 'In-person',
           slugs: ['test-meeting', 'other-meeting'],
         },
         {
+          group: 'attendance',
           key: 'inactive',
           name: 'Inactive',
           slugs: ['inactive-meeting'],

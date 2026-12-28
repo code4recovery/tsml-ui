@@ -22,7 +22,8 @@ export const controlsCss = css`
     }
   }
 
-  [role='group'] {
+  fieldset[role='group'],
+  & > [role='group'] {
     display: flex;
   }
 
@@ -41,6 +42,34 @@ export const controlsCss = css`
 
     & > div:last-child > div > div {
       right: 0 !important;
+    }
+  }
+`;
+
+export const activeFiltersCss = css`
+  display: flex;
+  flex-wrap: wrap;
+  gap: ${size.gutter / 2}px;
+
+  button {
+    ${buttonCss}
+    border-color: ${color.medium} !important;
+    max-width: 100%;
+    width: auto;
+
+    span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    svg {
+      flex-shrink: 0;
+    }
+
+    // the darker text keeps enough contrast against the background
+    &.tsml-chip:not(:hover) {
+      background-color: ${color.light} !important;
+      color: var(--text) !important;
     }
   }
 `;

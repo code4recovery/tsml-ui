@@ -7,6 +7,7 @@ export const sk: Translation = {
   back_to_meetings: 'Späť na Stretnutia',
   calendar_ical: 'iCalendar',
   calendar_google: 'Kalendár Google',
+  clear_all: 'Vymazať všetko',
   collapse: 'Kolaps',
   contact_email: 'Emailovať %contact%',
   contact_text: 'Text %contact%',
@@ -87,6 +88,14 @@ export const sk: Translation = {
     C: 'Uzavreté stretnutia sú pre členov A.A. alebo pre tých, ktorí majú problém s pitím a „chcú prestať piť“.',
     O: 'Otvorené stretnutia sú k dispozícii každému, kto sa zaujíma o program zotavovania sa z alkoholizmu Anonymných alkoholikov. Nealkoholici sa môžu zúčastniť otvorených stretnutí ako pozorovatelia.',
   },
+  type_groups: {
+    communities: 'Komunity',
+    features: 'Vlastnosti',
+    format: 'Formát',
+    languages: 'Jazyk',
+    other: 'Ostatné',
+  },
+  type_multiple: 'Typy (%count%)',
   types: {
     ...getTypesForLanguage('sk'),
     active: 'Aktívne',

@@ -7,6 +7,7 @@ export const nl: Translation = {
   back_to_meetings: 'Terug naar Meetings',
   calendar_ical: 'iCalendar',
   calendar_google: 'Google Agenda',
+  clear_all: 'Alles wissen',
   collapse: 'Instorting',
   contact_email: 'E-mail %contact%',
   contact_text: 'Tekst %contact%',
@@ -87,6 +88,14 @@ export const nl: Translation = {
     C: 'Besloten vergaderingen zijn voor A.A. alleen voor leden, of voor degenen die een drankprobleem hebben en ‘het verlangen hebben om te stoppen met drinken’.',
     O: 'Er zijn open bijeenkomsten beschikbaar voor iedereen die geïnteresseerd is in het herstelprogramma van de Anonieme Alcoholisten van alcoholisme. Niet-alcoholisten kunnen als waarnemer open bijeenkomsten bijwonen.',
   },
+  type_groups: {
+    communities: 'Gemeenschappen',
+    features: 'Kenmerken',
+    format: 'Vorm',
+    languages: 'Taal',
+    other: 'Overig',
+  },
+  type_multiple: 'Types (%count%)',
   types: {
     ...getTypesForLanguage('nl'),
     active: 'Actief',

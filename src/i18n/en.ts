@@ -7,6 +7,7 @@ export const en: Translation = {
   back_to_meetings: 'Back to Meetings',
   calendar_ical: 'iCalendar',
   calendar_google: 'Google Calendar',
+  clear_all: 'Clear all',
   collapse: 'Collapse',
   contact_email: 'Email %contact%',
   contact_text: 'Text %contact%',
@@ -86,6 +87,14 @@ export const en: Translation = {
     C: 'Closed meetings are for A.A. members only, or for those who have a drinking problem and “have a desire to stop drinking.”',
     O: 'Open meetings are available to anyone interested in Alcoholics Anonymous’ program of recovery from alcoholism. Nonalcoholics may attend open meetings as observers.',
   },
+  type_groups: {
+    communities: 'Communities',
+    features: 'Features',
+    format: 'Format',
+    languages: 'Language',
+    other: 'Other',
+  },
+  type_multiple: 'Types (%count%)',
   types: {
     ...getTypesForLanguage('en'),
     active: 'Active',

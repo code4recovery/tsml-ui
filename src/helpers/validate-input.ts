@@ -18,17 +18,17 @@ export const validateInput = (
   );
 
   const region = params.has('region')
-    ? `${params.get('region')}`.split('/')
+    ? splitParam(params, 'region')
     : defaultInput.region;
 
   const time = params.has('time')
-    ? (`${params.get('time')}`.split('/') as Array<
+    ? (splitParam(params, 'time') as Array<
         'morning' | 'midday' | 'evening' | 'night' | 'appointment'
       >)
     : defaultInput.time;
 
   let weekday = params.has('weekday')
-    ? `${params.get('weekday')}`.split('/')
+    ? splitParam(params, 'weekday')
     : defaultInput.weekday;
 
   if (weekday.includes('today')) {
@@ -37,13 +37,13 @@ export const validateInput = (
   }
 
   const type = params.has('type')
-    ? `${params.get('type')}`.split('/')
+    ? splitParam(params, 'type')
     : defaultInput.type;
 
   const meeting = params.get('meeting') ?? defaultInput.meeting;
 
   const distance = params.has('distance')
-    ? parseInt(params.get('distance') ?? '')
+    ? parseInt(params.get('distance') ?? '') || undefined
     : defaultInput.distance;
 
   return {
@@ -58,6 +58,10 @@ export const validateInput = (
     weekday,
   };
 };
+
+// an empty param means the filter was cleared
+const splitParam = (params: URLSearchParams, key: string) =>
+  `${params.get(key)}`.split('/').filter(Boolean);
 
 const isMode = (mode: string | null): mode is Mode =>
   defaults.modes.includes(mode as Mode);

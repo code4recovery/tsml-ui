@@ -7,6 +7,7 @@ export const de: Translation = {
   back_to_meetings: 'Zurück zu den Meetings',
   calendar_ical: 'iCalendar',
   calendar_google: 'Google Kalender',
+  clear_all: 'Alle löschen',
   collapse: 'Einklappen',
   contact_email: 'E-Mail an %contact%',
   contact_text: 'SMS an %contact%',
@@ -87,6 +88,14 @@ export const de: Translation = {
     C: 'Geschlossene Meetings sind nur für AA-Mitglieder gedacht, oder für Menschen, die ein Alkoholproblem haben und „den Wunsch haben, mit dem Trinken aufzuhören“.',
     O: 'Offene Meetings stehen allen offen, die sich für das Genesungsprogramm der Anonymen Alkoholiker interessieren. Nichtalkoholiker können als Beobachter an offenen Meetings teilnehmen.',
   },
+  type_groups: {
+    communities: 'Gemeinschaften',
+    features: 'Merkmale',
+    format: 'Format',
+    languages: 'Sprache',
+    other: 'Sonstiges',
+  },
+  type_multiple: 'Typen (%count%)',
   types: {
     ...getTypesForLanguage('de'),
     active: 'Aktiv',

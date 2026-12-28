@@ -7,6 +7,7 @@ export const sv: Translation = {
   back_to_meetings: 'Tillbaka till möten',
   calendar_ical: 'iCalendar',
   calendar_google: 'Google Kalender',
+  clear_all: 'Rensa alla',
   collapse: 'Kollaps',
   contact_email: 'Maila %contact%',
   contact_text: 'Sms:a %contact%',
@@ -86,6 +87,14 @@ export const sv: Translation = {
     C: 'Slutna möten är endast för A.A. medlemmar, eller för de som har ett problem med alkohol och en “önskan att sluta dricka.“',
     O: 'Öppna möten är tillgängliga för alla som är intresserade av Anonyma Alkoholisters program för tillfrisknande från alkoholism. Icke-alkoholister får delta på öppna möten.',
   },
+  type_groups: {
+    communities: 'Gemenskaper',
+    features: 'Egenskaper',
+    format: 'Format',
+    languages: 'Språk',
+    other: 'Övrigt',
+  },
+  type_multiple: 'Typer (%count%)',
   types: {
     ...getTypesForLanguage('sv'),
     active: 'Aktivt',

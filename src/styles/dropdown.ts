@@ -30,10 +30,17 @@ export const dropdownCss = css`
     }
   }
   .tsml-dropdown {
+    // fit the widest option, including collapsed ones, so the width is constant
+    max-width: calc(100vw - 48px);
+    scrollbar-gutter: stable;
+    width: max-content;
+
     &__expand {
+      align-items: center;
       background-color: ${color.light};
       border: 0;
       cursor: pointer;
+      display: flex;
       padding: 0.25rem 1rem;
       svg {
         vertical-align: middle;
@@ -67,6 +74,11 @@ export const dropdownCss = css`
           white-space: nowrap;
         }
 
+        // names only wrap if the menu would be wider than the screen
+        span:first-of-type {
+          white-space: normal;
+        }
+
         span:last-child {
           border-radius: var(--border-radius);
           color: ${color.dark};
@@ -74,6 +86,35 @@ export const dropdownCss = css`
           font-size: 0.75em;
           margin-left: 0.5rem;
         }
+      }
+
+      label.tsml-dropdown__button {
+        gap: 12px;
+        justify-content: flex-start;
+
+        input {
+          accent-color: var(--text);
+          cursor: pointer;
+          flex-shrink: 0;
+          height: 1.25em;
+          margin: 0;
+          width: 1.25em;
+        }
+
+        span:last-child {
+          margin-left: auto;
+        }
+      }
+
+      .tsml-dropdown__group {
+        background-color: transparent;
+        border: 0;
+        cursor: pointer;
+        display: flex;
+        flex: auto;
+        font-family: inherit;
+        margin: 0;
+        padding: 0;
       }
 
       &[data-active='true'] {
@@ -100,10 +141,14 @@ export const dropdownCss = css`
       //padding-left: 1rem;
       max-height: 0;
       overflow: hidden;
-      transition: max-height 0.3s;
+      transition:
+        max-height 0.3s,
+        visibility 0.3s;
+      visibility: hidden;
 
       &[data-expanded='true'] {
         max-height: 2000px;
+        visibility: inherit;
       }
 
       // child nesting levels

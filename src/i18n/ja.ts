@@ -7,6 +7,7 @@ export const ja: Translation = {
   back_to_meetings: 'ミーティング一覧へ戻る',
   calendar_ical: 'iCalendar',
   calendar_google: 'Googleカレンダー',
+  clear_all: 'すべてクリア',
   collapse: '膨らむ',
   contact_email: '%contact%にメール',
   contact_text: '%contact%にテキスト',
@@ -86,6 +87,14 @@ export const ja: Translation = {
     C: 'クローズド・ミーティングはＡＡメンバー、もしくはお酒に問題がある、お酒をやめたいと願っている方が参加できます。',
     O: 'オープン・ミーティングはアルコホーリクス・アノニマスに興味のある方ならどなたでもご参加いただけます。アルコール依存症でない方はオブザーバーとしてのみのミーティング参加になる可能性があります。',
   },
+  type_groups: {
+    communities: 'コミュニティ',
+    features: '特徴',
+    format: '形式',
+    languages: '言語',
+    other: 'その他',
+  },
+  type_multiple: '種類 (%count%)',
   types: {
     ...getTypesForLanguage('ja'),
     active: 'アクティブ',

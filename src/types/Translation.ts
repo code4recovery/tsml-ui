@@ -5,6 +5,7 @@ export interface Translation {
   back_to_meetings: string;
   calendar_ical: string;
   calendar_google: string;
+  clear_all: string;
   collapse: string;
   contact_email: string;
   contact_text: string;
@@ -81,6 +82,14 @@ export interface Translation {
   };
   type_any: string;
   type_descriptions: Record<string, string>;
+  type_groups: {
+    communities: string;
+    features: string;
+    format: string;
+    languages: string;
+    other: string;
+  };
+  type_multiple: string;
   types: Record<string, string>;
   unnamed_meeting: string;
   updated: string;

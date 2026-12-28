@@ -7,6 +7,7 @@ export const lv: Translation = {
   back_to_meetings: 'Atpakaļ uz sapulču sarakstu',
   calendar_ical: 'iCalendar',
   calendar_google: 'Google Calendar',
+  clear_all: 'Notīrīt visu',
   collapse: 'Sakļaut',
   contact_email: 'Rakstīt %contact%',
   contact_text: 'Sūtīt īsziņu: %contact%',
@@ -91,6 +92,14 @@ export const lv: Translation = {
     C: 'Slēgtās sapulces ir paredzētas tikai AA biedriem vai cilvēkiem, kuriem ir problēmas ar dzeršanu un kuri vēlas pārtraukt dzert.',
     O: 'Atklātās sapulces ir pieejamas ikvienam, kuru interesē Anonīmo alkoholiķu atveseļošanās programma. Cilvēki, kuri nav alkoholiķi, var apmeklēt atklātās sapulces kā novērotāji.',
   },
+  type_groups: {
+    communities: 'Kopienas',
+    features: 'Iespējas',
+    format: 'Formāts',
+    languages: 'Valoda',
+    other: 'Citi',
+  },
+  type_multiple: 'Veidi (%count%)',
   types: {
     ...getTypesForLanguage('lv'),
     active: 'Aktīva',

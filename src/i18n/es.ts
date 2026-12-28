@@ -7,6 +7,7 @@ export const es: Translation = {
   back_to_meetings: 'Volver a las reuniones',
   calendar_ical: 'iCalendar',
   calendar_google: 'Google Calendar',
+  clear_all: 'Borrar todo',
   collapse: 'Colapso',
   contact_email: 'Correo a %contact%',
   contact_text: 'Texto %contact%',
@@ -86,6 +87,14 @@ export const es: Translation = {
     C: 'Las reuniones cerradas son para A.A. solo para miembros, o para aquellos que tienen un problema con la bebida y "desean dejar de beber".',
     O: 'Las reuniones abiertas están disponibles para cualquier persona interesada en el programa de recuperación del alcoholismo de Alcohólicos Anónimos. Los no alcohólicos pueden asistir a reuniones abiertas como observadores.',
   },
+  type_groups: {
+    communities: 'Comunidades',
+    features: 'Características',
+    format: 'Formato',
+    languages: 'Idioma',
+    other: 'Otros',
+  },
+  type_multiple: 'Tipos (%count%)',
   types: {
     ...getTypesForLanguage('es'),
     active: 'Activo',

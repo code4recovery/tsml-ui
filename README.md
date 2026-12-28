@@ -194,6 +194,14 @@ var tsml_react_config = {
 
 Supported values: `en`, `es`, `fr`, `ja`, `nl`, `pt`, `sk`, `sv`, `th`.
 
+### Meeting types
+
+The types dropdown groups meeting types the same way the Meeting Guide app does: format, communities, language, and features. Types that aren't in one of these groups, including custom ones, are listed under "Other."
+
+Selecting several types from the same group shows meetings that match any of them, except for features, in-person / online, and "Other," where meetings must match all of them. Selections from different groups are always combined, so Women + Young People + Discussion shows discussion meetings that are for women or for young people.
+
+To rename a group, override `strings.type_groups`.
+
 ### Disable Add to Calendar button
 
 You can disable the add to calendar button if needed.

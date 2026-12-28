@@ -7,6 +7,7 @@ export const fr: Translation = {
   back_to_meetings: 'Retour aux réunions',
   calendar_ical: 'iCalendar',
   calendar_google: 'Google Agenda',
+  clear_all: 'Tout effacer',
   collapse: 'Développer',
   contact_email: 'E-mail à %contact%',
   contact_text: 'Texte %contact%',
@@ -86,6 +87,14 @@ export const fr: Translation = {
     C: 'Les réunions fermées sont réservées aux AA. membres seulement, ou pour ceux qui ont un problème d’alcool et « ont le désir d’arrêter de boire ».',
     O: 'Des réunions ouvertes sont disponibles pour toute personne intéressée par le programme de rétablissement des Alcooliques anonymes. Les non-alcooliques peuvent assister aux réunions publiques en tant qu’observateurs.',
   },
+  type_groups: {
+    communities: 'Communautés',
+    features: 'Caractéristiques',
+    format: 'Format',
+    languages: 'Langue',
+    other: 'Autres',
+  },
+  type_multiple: 'Types (%count%)',
   types: {
     ...getTypesForLanguage('fr'),
     active: 'Actives',

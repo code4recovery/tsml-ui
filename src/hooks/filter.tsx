@@ -8,7 +8,7 @@ import {
 } from 'react';
 import { useParams } from 'react-router-dom';
 
-import { getDistance, getIndexByKey } from '../helpers';
+import { getDistance, getIndexByKey, getTypeMatches } from '../helpers';
 import { Meeting } from '../types';
 import { useData } from './data';
 import { useInput } from './input';
@@ -64,10 +64,8 @@ export const FilterProvider = ({ children }: PropsWithChildren) => {
     settings.filters.forEach(filter => {
       if (input[filter]?.length && capabilities[filter]) {
         if (filter === 'type') {
-          // get the intersection of types (Open AND Discussion)
-          input['type'].forEach(type =>
-            matchGroups.push(getIndexByKey(indexes[filter], type)?.slugs ?? [])
-          );
+          // combine types by group (Women OR Young People, Open AND Discussion)
+          matchGroups.push(...getTypeMatches(indexes.type, input.type));
         } else {
           // get the union of other filters (Monday OR Tuesday)
           matchGroups.push(

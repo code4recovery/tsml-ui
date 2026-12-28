@@ -7,6 +7,7 @@ export const th: Translation = {
   back_to_meetings: 'กลับไปที่การประชุม',
   calendar_ical: 'iCalendar',
   calendar_google: 'Google ปฏิทิน',
+  clear_all: 'ล้างทั้งหมด',
   collapse: 'ย่อ',
   contact_email: 'อีเมล %contact%',
   contact_text: 'ส่งข้อความ %contact%',
@@ -86,6 +87,14 @@ export const th: Translation = {
     C: 'การประชุมแบบปิดสำหรับสมาชิกเอเอและผู้ที่มีความปรารถนาที่จะหยุดดื่มเท่านั้น”',
     O: 'การประชุมแบบเปิดเปิดให้ผู้ที่สนใจในโปรแกรมฟื้นฟูจากโรคพิษสุราเรื้อรังของ Alcoholics Anonymous เข้าร่วมได้ ผู้ที่ไม่ได้เป็นผู้ติดสุราอาจเข้าร่วมในฐานะผู้สังเกตการณ์',
   },
+  type_groups: {
+    communities: 'ชุมชน',
+    features: 'คุณสมบัติ',
+    format: 'รูปแบบ',
+    languages: 'ภาษา',
+    other: 'อื่นๆ',
+  },
+  type_multiple: 'ประเภท (%count%)',
   types: {
     ...getTypesForLanguage('th'),
     active: 'เปิดใช้งาน',
