@@ -118,6 +118,13 @@ describe('type filters', () => {
     expect(button('Types (3)')).toBeInTheDocument();
   });
 
+  it('names one type on the button, and counts two or more', () => {
+    renderControls('?type=women');
+    fireEvent.click(button('Women'));
+    fireEvent.click(checkbox(/Young People/));
+    expect(button('Types (2)')).toBeInTheDocument();
+  });
+
   it('unselects one type, then all of them', () => {
     renderControls('?type=online/women/young-people');
     fireEvent.click(button('Types (3)'));

@@ -158,7 +158,7 @@ export default function Dropdown({
   };
 
   const label =
-    filter === 'type' && values.length > 2
+    filter === 'type' && values.length > 1
       ? i18n(strings.type_multiple, { count: values.length })
       : values.map(value => getIndexByKey(options, value)?.name).join(' + ');
 
