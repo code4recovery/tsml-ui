@@ -1,55 +1,16 @@
-import type { Index, TypeGroup } from '../types';
+import type { Index } from '../types';
 import { getIndexByKey } from './get-index-by-key';
 
-// groups that are always visible at the top of the types dropdown
-export const topTypeGroups: TypeGroup[] = ['attendance', 'access'];
+type TypeGroups = Record<string, string[]>;
 
-// groups that are shown as expandable sections, in display order
-export const expandableTypeGroups = [
-  'format',
-  'communities',
-  'languages',
-  'features',
-  'other',
-] as const;
+// added by TSML UI, so they're always grouped, at the top of the dropdown
+const attendanceTypes = ['active', 'inactive', 'in-person', 'online'];
 
-// groupings follow the Meeting Guide app, plus the languages it omits
-const typeGroups: Partial<Record<TypeGroup, string[]>> = {
+// A.A. groups follow the Meeting Guide app, plus the languages it omits. these
+// are opt-in because other programs use the same codes for different types
+const aaTypeGroups: TypeGroups = {
+  // the order here is the order they're displayed in
   access: ['O', 'C'],
-  attendance: ['active', 'inactive', 'in-person', 'online'],
-  communities: [
-    'A',
-    'BI',
-    'DD',
-    'G',
-    'L',
-    'LGBTQ',
-    'M',
-    'N',
-    'NB',
-    'NDG',
-    'P',
-    'POC',
-    'SEN',
-    'T',
-    'W',
-    'Y',
-  ],
-  features: [
-    'AL',
-    'AL-AN',
-    'ASL',
-    'BA',
-    'BRK',
-    'CAN',
-    'CF',
-    'DB',
-    'POA',
-    'SM',
-    'X',
-    'XB',
-    'XT',
-  ],
   format: [
     '11',
     '12x12',
@@ -69,6 +30,24 @@ const typeGroups: Partial<Record<TypeGroup, string[]>> = {
     'SPD',
     'ST',
     'TR',
+  ],
+  communities: [
+    'A',
+    'BI',
+    'DD',
+    'G',
+    'L',
+    'LGBTQ',
+    'M',
+    'N',
+    'NB',
+    'NDG',
+    'P',
+    'POC',
+    'SEN',
+    'T',
+    'W',
+    'Y',
   ],
   languages: [
     'AF',
@@ -111,36 +90,73 @@ const typeGroups: Partial<Record<TypeGroup, string[]>> = {
     'TUR',
     'UK',
   ],
+  features: [
+    'AL',
+    'AL-AN',
+    'ASL',
+    'BA',
+    'BRK',
+    'CAN',
+    'CF',
+    'DB',
+    'POA',
+    'SM',
+    'X',
+    'XB',
+    'XT',
+  ],
 };
 
-const groupByType = new Map(
-  Object.entries(typeGroups).flatMap(([group, types]) =>
-    types.map(type => [type, group as TypeGroup] as const)
-  )
-);
+// get groups from the type_groups setting, or undefined if it's not in use
+export function resolveTypeGroups(
+  setting: TSMLReactConfig['type_groups']
+): TypeGroups | undefined {
+  if (setting === 'aa') return aaTypeGroups;
+  if (!setting || typeof setting !== 'object') return undefined;
 
-// custom types (and any the spec adds later) fall into "other"
-export const getTypeGroup = (type: string): TypeGroup =>
-  groupByType.get(type) ?? 'other';
+  const { extends: preset, ...custom } = setting;
+  const groups: TypeGroups = {};
 
-// groups where a meeting can match any one of the selected types. in the rest,
-// a meeting has to match them all (eg in-person + online, or two features)
-const matchAnyGroups: (TypeGroup | undefined)[] = [
-  'access',
-  'communities',
-  'format',
-  'languages',
-];
+  // a type can only be in one group, so custom groups take precedence
+  const customTypes = Object.values(custom).flat();
+  if (preset === 'aa') {
+    Object.entries(aaTypeGroups).forEach(([group, types]) => {
+      groups[group] = types.filter(type => !customTypes.includes(type));
+    });
+  }
+  Object.entries(custom).forEach(([group, types]) => {
+    if (!Array.isArray(types)) return;
+    groups[group] = [...(groups[group] ?? []), ...types];
+  });
+
+  return Object.keys(groups).length ? groups : undefined;
+}
+
+// when groups are in use, anything that isn't in one goes in "other"
+export function getTypeGroup(
+  type: string,
+  groups?: TypeGroups
+): string | undefined {
+  if (attendanceTypes.includes(type)) return 'attendance';
+  if (!groups) return undefined;
+  return (
+    Object.keys(groups).find(group => groups[group].includes(type)) ?? 'other'
+  );
+}
+
+// groups where a meeting has to match all of the selected types (eg in-person +
+// online). in the rest, it can match any. ungrouped types always have to match
+const matchAllGroups = ['attendance', 'features', 'other'];
 
 // get lists of slugs for the selected types, to be intersected with each other
 export function getTypeMatches(options: Index[], selected: string[]) {
-  const matchAny = new Map<TypeGroup, Set<string>>();
+  const matchAny = new Map<string, Set<string>>();
   const matches: string[][] = [];
 
   selected.forEach(key => {
     const option = getIndexByKey(options, key);
     const slugs = option?.slugs ?? [];
-    if (option?.group && matchAnyGroups.includes(option.group)) {
+    if (option?.group && !matchAllGroups.includes(option.group)) {
       const group = matchAny.get(option.group) ?? new Set();
       slugs.forEach(slug => group.add(slug));
       matchAny.set(option.group, group);

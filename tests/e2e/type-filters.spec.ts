@@ -21,7 +21,11 @@ const MEETINGS = [
 
 const names = (page: Page) => page.locator('td.tsml-name');
 
-async function load(page: Page, query = '') {
+async function load(page: Page, query = '', type_groups: unknown = 'aa') {
+  await page.addInitScript(
+    config => Object.assign(window, { tsml_react_config: config }),
+    { type_groups }
+  );
   await page.route('http://tsml.e2e.test/**', route =>
     route.fulfill({ json: MEETINGS })
   );
@@ -52,6 +56,29 @@ test('selects several types without closing the menu', async ({ page }) => {
   await page.keyboard.press('Escape');
   await expect(page.getByRole('checkbox', { name: 'English' })).toBeHidden();
   await expect(page.locator('button#type')).toBeFocused();
+});
+
+test('is a single list by default, matching all types', async ({ page }) => {
+  await load(page, '', null);
+  await openTypes(page);
+  await expect(page.locator('button#type + div [aria-expanded]')).toHaveCount(
+    0
+  );
+  await page.getByRole('checkbox', { name: 'Women' }).check();
+  await expect(names(page)).toHaveCount(1);
+  await page.getByRole('checkbox', { name: 'Young People' }).check();
+  await expect(names(page)).toHaveCount(0);
+});
+
+test('supports custom groups', async ({ page }) => {
+  await load(page, '', { Focus: ['W', 'Y'] });
+  await openTypes(page);
+  await page.getByRole('button', { name: 'Focus' }).click();
+  await page.getByRole('checkbox', { name: 'Women' }).check();
+  await page.getByRole('checkbox', { name: 'Young People' }).check();
+  await expect(names(page)).toHaveCount(2);
+  await page.getByRole('button', { name: 'Other' }).click();
+  await expect(page.getByRole('checkbox', { name: 'English' })).toBeVisible();
 });
 
 test('keeps both selections when clicking quickly', async ({ page }) => {

@@ -31,7 +31,13 @@ const renderControls = (
   render(
     <MemoryRouter initialEntries={[`/${search}`]}>
       <SettingsProvider
-        userSettings={{ language: 'en', ...userSettings } as TSMLReactConfig}
+        userSettings={
+          {
+            language: 'en',
+            type_groups: 'aa',
+            ...userSettings,
+          } as TSMLReactConfig
+        }
       >
         <InputProvider>
           <Controls />
@@ -83,7 +89,7 @@ beforeEach(() => {
           slugs: ['b'],
         },
         { group: 'languages', key: 'spanish', name: 'Spanish', slugs: [] },
-        { key: 'custom', name: 'Custom', slugs: ['a'] },
+        { group: 'other', key: 'custom', name: 'Custom', slugs: ['a'] },
       ],
       weekday: [{ key: 'monday', name: 'Monday', slugs: ['a'] }],
     },
@@ -150,6 +156,55 @@ describe('type filters', () => {
     fireEvent.keyDown(typeMenu(), { key: 'Escape' });
     expect(typeMenu()).not.toBeVisible();
     expect(toggle).toHaveFocus();
+  });
+});
+
+describe('type filters without groups', () => {
+  it('lists every type, with attendance first', () => {
+    const data = mocks.useData();
+    mocks.useData.mockReturnValue({
+      ...data,
+      indexes: {
+        ...data.indexes,
+        type: [
+          { key: 'women', name: 'Women', slugs: ['a'] },
+          { group: 'attendance', key: 'online', name: 'Online', slugs: ['a'] },
+          { key: 'custom', name: 'Custom', slugs: ['a'] },
+        ],
+      },
+    });
+    renderControls('', { type_groups: undefined });
+    fireEvent.click(button('Any Type'));
+    expect(
+      within(typeMenu())
+        .getAllByRole('checkbox')
+        .map(box => box.nextElementSibling?.textContent)
+    ).toEqual(['Online', 'Women', 'Custom']);
+    expect(typeMenu().querySelector('[aria-expanded]')).toBeNull();
+  });
+});
+
+describe('custom type groups', () => {
+  it('uses the configured names and order', () => {
+    const data = mocks.useData();
+    mocks.useData.mockReturnValue({
+      ...data,
+      indexes: {
+        ...data.indexes,
+        type: [
+          { group: 'Focus', key: 'women', name: 'Women', slugs: ['a'] },
+          { group: 'format', key: 'step', name: 'Step', slugs: ['a'] },
+          { group: 'other', key: 'custom', name: 'Custom', slugs: ['a'] },
+        ],
+      },
+    });
+    renderControls('', { type_groups: { format: ['ST'], Focus: ['W'] } });
+    fireEvent.click(button('Any Type'));
+    expect(
+      [...typeMenu().querySelectorAll('[aria-expanded]')].map(
+        toggle => toggle.textContent
+      )
+    ).toEqual(['Format', 'Focus', 'Other']);
   });
 });
 

@@ -60,6 +60,9 @@ interface TSMLReactConfig {
   strings: {
     [lang in Lang]: Translation;
   };
+  // 'aa' or a list of type codes for each group, eg { Format: ['D', 'SP'] }
+  // use { extends: 'aa', ... } to add to or change the A.A. groups
+  type_groups?: 'aa' | { [group: string]: string[] | 'aa' };
   times: Array<'morning' | 'midday' | 'evening' | 'night' | 'appointment'>;
   use_location_name_and_address_for_directions: boolean;
   views: Array<View>;

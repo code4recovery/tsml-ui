@@ -82,7 +82,7 @@ export interface Translation {
   };
   type_any: string;
   type_descriptions: Record<string, string>;
-  type_groups: {
+  type_groups: Record<string, string> & {
     communities: string;
     features: string;
     format: string;

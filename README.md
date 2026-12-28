@@ -194,13 +194,53 @@ var tsml_react_config = {
 
 Supported values: `en`, `es`, `fr`, `ja`, `nl`, `pt`, `sk`, `sv`, `th`.
 
-### Meeting types
+### Group meeting types
 
-The types dropdown groups meeting types the same way the Meeting Guide app does: format, communities, language, and features. Types that aren't in one of these groups, including custom ones, are listed under "Other."
+By default, the types dropdown is a single list. A.A. sites can opt in to the groups used by the Meeting Guide app (format, communities, language, and features):
 
-Selecting several types from the same group shows meetings that match any of them, except for features, in-person / online, and "Other," where meetings must match all of them. Selections from different groups are always combined, so Women + Young People + Discussion shows discussion meetings that are for women or for young people.
+```js
+var tsml_react_config = {
+  type_groups: 'aa',
+};
+```
 
-To rename a group, override `strings.type_groups`.
+This is off by default because other programs use some of the same type codes with different meanings. They can define their own groups by listing the type codes in each one, in the order they should appear:
+
+```js
+var tsml_react_config = {
+  type_groups: {
+    'Meeting Format': ['BE', 'SP', 'ST'],
+    communities: ['G', 'L', 'M', 'W', 'Y'],
+  },
+};
+```
+
+To add custom types to the A.A. groups, or to move a type to a different group, use `extends`:
+
+```js
+var tsml_react_config = {
+  strings: {
+    en: {
+      types: {
+        BEACH: 'Beach Meeting',
+      },
+    },
+  },
+  type_groups: {
+    extends: 'aa',
+    format: ['BEACH'],
+    languages: ['ASL'],
+  },
+};
+```
+
+Group names can be anything, but `communities`, `features`, `format`, and `languages` are translated, and can be renamed with `strings.type_groups`. Types in a group named `access` are always visible at the top. Types that aren't in any group are listed under "Other."
+
+Groups also affect what happens when several types are selected:
+
+- without groups, meetings must match all of the selected types
+- with groups, meetings can match any selected type within a group, but must match every group that has a selection. For example, Women + Young People + Discussion finds discussion meetings that are for women or for young people
+- in-person / online, `features`, and "Other" are exceptions, where meetings must match all of the selected types
 
 ### Disable Add to Calendar button
 
