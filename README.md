@@ -82,6 +82,44 @@ var tsml_react_config = {
 
 A.A. groups that wish to participate in the Meeting Guide app should be careful not to repurpose types already in use. A full list of A.A. meeting types can be found in the [Meeting Guide format spec](https://github.com/code4recovery/spec).
 
+### Group meeting types
+
+By default, the types dropdown is a single list. A.A. sites can group types the way the Meeting Guide app does:
+
+```js
+var tsml_react_config = {
+  type_groups: 'aa',
+};
+```
+
+Use `extends` to add custom types to the A.A. groups, or to move a type to a different group:
+
+```js
+var tsml_react_config = {
+  type_groups: {
+    extends: 'aa',
+    format: ['BEACH'],
+    languages: ['ASL'],
+  },
+};
+```
+
+Leave out `extends` to define your own groups. This is best for other programs, because some use the same type codes with different meanings:
+
+```js
+var tsml_react_config = {
+  type_groups: {
+    access: ['O', 'C'], // always visible at the top
+    communities: ['M', 'W', 'Y'],
+    'Meeting Format': ['BE', 'SP', 'ST'],
+  },
+};
+```
+
+Groups appear in the order listed, and types that aren't in one go under "Other." The names `communities`, `features`, `format`, and `languages` are translated, and can be changed with `strings.type_groups`.
+
+When several types are selected, meetings must match all of them. With groups, meetings can match any selected type in the same group, except for in-person / online, `features`, and "Other."
+
 ### Override type descriptions
 
 A.A. meeting type descriptions are automatically applied to Open and Closed types. These can be unset or overwritten as needed.
@@ -193,54 +231,6 @@ var tsml_react_config = {
 ```
 
 Supported values: `en`, `es`, `fr`, `ja`, `nl`, `pt`, `sk`, `sv`, `th`.
-
-### Group meeting types
-
-By default, the types dropdown is a single list. A.A. sites can opt in to the groups used by the Meeting Guide app (format, communities, language, and features):
-
-```js
-var tsml_react_config = {
-  type_groups: 'aa',
-};
-```
-
-This is off by default because other programs use some of the same type codes with different meanings. They can define their own groups by listing the type codes in each one, in the order they should appear:
-
-```js
-var tsml_react_config = {
-  type_groups: {
-    'Meeting Format': ['BE', 'SP', 'ST'],
-    communities: ['G', 'L', 'M', 'W', 'Y'],
-  },
-};
-```
-
-To add custom types to the A.A. groups, or to move a type to a different group, use `extends`:
-
-```js
-var tsml_react_config = {
-  strings: {
-    en: {
-      types: {
-        BEACH: 'Beach Meeting',
-      },
-    },
-  },
-  type_groups: {
-    extends: 'aa',
-    format: ['BEACH'],
-    languages: ['ASL'],
-  },
-};
-```
-
-Group names can be anything, but `communities`, `features`, `format`, and `languages` are translated, and can be renamed with `strings.type_groups`. Types in a group named `access` are always visible at the top. Types that aren't in any group are listed under "Other."
-
-Groups also affect what happens when several types are selected:
-
-- without groups, meetings must match all of the selected types
-- with groups, meetings can match any selected type within a group, but must match every group that has a selection. For example, Women + Young People + Discussion finds discussion meetings that are for women or for young people
-- in-person / online, `features`, and "Other" are exceptions, where meetings must match all of the selected types
 
 ### Disable Add to Calendar button
 
