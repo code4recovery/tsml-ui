@@ -13,6 +13,7 @@ import {
   useData,
   useInput,
   useLocation,
+  useSettings,
 } from '../hooks';
 import { globalCss } from '../styles';
 
@@ -67,12 +68,13 @@ export const Index = () => {
   const { waitingForData } = useData();
   const { input } = useInput();
   const { waitingForLocation } = useLocation();
+  const { settings } = useSettings();
   return waitingForData ? (
     <Loading />
   ) : (
     <>
       <Title />
-      <Controls />
+      {settings.show.controls && <Controls />}
       {waitingForLocation ? (
         <Loading />
       ) : (

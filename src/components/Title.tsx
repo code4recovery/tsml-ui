@@ -62,8 +62,8 @@ export default function Title() {
 
   const title = parts.join(' ');
 
-  // set window title
+  // set window title, even when the heading is hidden
   document.title = title;
 
-  return <h1 aria-live="polite">{title}</h1>;
+  return settings.show.title ? <h1 aria-live="polite">{title}</h1> : null;
 }
