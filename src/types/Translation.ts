@@ -5,7 +5,6 @@ export interface Translation {
   back_to_meetings: string;
   calendar_ical: string;
   calendar_google: string;
-  clear_all: string;
   collapse: string;
   contact_email: string;
   contact_text: string;
@@ -37,9 +36,6 @@ export interface Translation {
   evening: string;
   expand: string;
   feedback: string;
-  filter_and: string;
-  filter_or: string;
-  filters_active: string;
   get_directions: string;
   group_id: string;
   in_progress_single: string;
@@ -69,6 +65,7 @@ export interface Translation {
   region: string;
   region_any: string;
   remove: string;
+  reset: string;
   seventh_tradition: string;
   share: string;
   time: string;

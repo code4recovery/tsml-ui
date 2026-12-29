@@ -118,7 +118,7 @@ var tsml_react_config = {
 
 Groups appear in the order listed, and types that aren't in one go under "Other." The names `communities`, `features`, `format`, and `languages` are translated, and can be changed with `strings.type_groups`.
 
-When several types are selected, meetings must match all of them. With groups, meetings can match any selected type in the same group, except for in-person / online, `features`, and "Other." Active filter chips show these relationships as OR within a group and AND between groups. Individual chips can still be removed. On screens narrower than 768px, more than three active filters are collapsed into an expandable count, with Clear all still available.
+Groups only organize the dropdown. When several types are selected, meetings must match all of them, whether or not they're in the same group.
 
 ### Override type descriptions
 

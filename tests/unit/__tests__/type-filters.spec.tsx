@@ -235,42 +235,7 @@ describe('other dropdowns', () => {
 describe('active filters', () => {
   it('is hidden when nothing is active', () => {
     renderControls();
-    expect(screen.queryByRole('button', { name: 'Clear all' })).toBeNull();
-  });
-
-  it('groups OR selections and separates AND groups', () => {
-    renderControls('?region=city/downtown&type=women/young-people/spanish');
-    const filterGroups = () =>
-      [...document.querySelectorAll('.tsml-filter-group')].map(group =>
-        [...group.querySelectorAll('.tsml-chip')].map(chip => chip.textContent)
-      );
-
-    expect(filterGroups()).toEqual([
-      ['City', 'Downtown'],
-      ['Women', 'Young People'],
-      ['Spanish'],
-    ]);
-    expect(screen.getAllByText('OR', { exact: true })).toHaveLength(2);
-    expect(screen.getAllByText('AND', { exact: true })).toHaveLength(2);
-
-    fireEvent.click(button('Remove Young People'));
-    expect(filterGroups()).toEqual([
-      ['City', 'Downtown'],
-      ['Women'],
-      ['Spanish'],
-    ]);
-    expect(screen.getAllByText('OR', { exact: true })).toHaveLength(1);
-    expect(url().get('type')).toBe('women/spanish');
-  });
-
-  it('keeps attendance and ungrouped types in separate AND groups', () => {
-    renderControls('?type=online/custom/women/young-people');
-    const groups = [...document.querySelectorAll('.tsml-filter-group')];
-    expect(
-      groups.map(group => group.querySelectorAll('.tsml-chip').length)
-    ).toEqual([1, 1, 2]);
-    expect(screen.getAllByText('AND', { exact: true })).toHaveLength(2);
-    expect(screen.getAllByText('OR', { exact: true })).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: 'Reset' })).toBeNull();
   });
 
   it('removes a single filter', () => {
@@ -291,17 +256,17 @@ describe('active filters', () => {
   it('clears everything but the view', () => {
     renderControls('?mode=location&search=foo&distance=5&type=women&view=map');
     expect(button('Remove 5 mi')).toBeInTheDocument();
-    fireEvent.click(button('Clear all'));
+    fireEvent.click(button('Reset'));
     expect([...url().entries()]).toEqual([['view', 'map']]);
     expect(screen.getByRole('searchbox')).toHaveValue('');
-    expect(screen.queryByRole('button', { name: 'Clear all' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Reset' })).toBeNull();
   });
 
   it('discards text that was typed but not submitted', () => {
     renderControls('?mode=location');
     const input = screen.getByRole('searchbox');
     fireEvent.change(input, { target: { value: 'foo' } });
-    fireEvent.click(button('Clear all'));
+    fireEvent.click(button('Reset'));
     expect(input).toHaveValue('');
   });
 
@@ -309,13 +274,13 @@ describe('active filters', () => {
     renderControls('', {
       defaults: { type: ['women'] },
     } as unknown as Partial<TSMLReactConfig>);
-    expect(screen.queryByRole('button', { name: 'Clear all' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Reset' })).toBeNull();
 
     fireEvent.click(button('Remove Women'));
     expect(url().get('type')).toBe('');
     expect(screen.queryByRole('button', { name: 'Remove Women' })).toBeNull();
 
-    fireEvent.click(button('Clear all'));
+    fireEvent.click(button('Reset'));
     expect(button('Remove Women')).toBeInTheDocument();
   });
 });
