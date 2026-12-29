@@ -37,6 +37,9 @@ export interface Translation {
   evening: string;
   expand: string;
   feedback: string;
+  filter_and: string;
+  filter_or: string;
+  filters_active: string;
   get_directions: string;
   group_id: string;
   in_progress_single: string;

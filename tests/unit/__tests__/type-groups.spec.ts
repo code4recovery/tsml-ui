@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   getTypeGroup,
+  getTypeMatchGroups,
   getTypeMatches,
   resolveTypeGroups,
 } from '../../../src/helpers';
@@ -65,6 +66,29 @@ describe('getTypeMatches', () => {
     { group: 'format', key: 'discussion', name: '', slugs: ['c'] },
     { group: 'other', key: 'custom', name: '', slugs: ['a'] },
   ];
+
+  it('returns the same OR clauses and AND terms for display and matching', () => {
+    expect(
+      getTypeMatchGroups(options, [
+        'women',
+        'online',
+        'young-people',
+        'wheelchair',
+        'babysitting',
+        'custom',
+        'unknown',
+        'discussion',
+      ])
+    ).toEqual([
+      ['online'],
+      ['wheelchair'],
+      ['babysitting'],
+      ['custom'],
+      ['unknown'],
+      ['women', 'young-people'],
+      ['discussion'],
+    ]);
+  });
 
   it('matches any type within a group, without duplicates', () => {
     expect(getTypeMatches(options, ['women', 'young-people'])).toEqual([

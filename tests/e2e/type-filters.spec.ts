@@ -1,6 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
+test.use({ timezoneId: 'America/New_York' });
+
 const meeting = (name: string, types: string[], day: number) => ({
   day,
   formatted_address: '1 Water St, Vineyard Haven, MA 02568, USA',
@@ -52,8 +54,15 @@ test('selects several types without closing the menu', async ({ page }) => {
   await page.getByRole('checkbox', { name: 'English' }).check();
   await expect(names(page)).toHaveCount(1);
   await expect(page.locator('button#type')).toHaveText('Types (3)');
+  await expect(
+    page.getByRole('heading', { name: 'Meetings', exact: true })
+  ).toBeVisible();
+  await expect(page).toHaveTitle(/Women/);
+  await expect(page.locator('.tsml-filter-group')).toHaveCount(2);
+  await expect(page.locator('.tsml-filter-or')).toHaveText('OR');
+  await expect(page.locator('.tsml-filter-and')).toHaveText('AND');
 
-  await page.keyboard.press('Escape');
+  await page.getByRole('checkbox', { name: 'English' }).press('Escape');
   await expect(page.getByRole('checkbox', { name: 'English' })).toBeHidden();
   await expect(page.locator('button#type')).toBeFocused();
 });
@@ -68,6 +77,73 @@ test('is a single list by default, matching all types', async ({ page }) => {
   await expect(names(page)).toHaveCount(1);
   await page.getByRole('checkbox', { name: 'Young People' }).check();
   await expect(names(page)).toHaveCount(0);
+  await expect(page.locator('.tsml-filter-group')).toHaveCount(2);
+  await expect(page.locator('.tsml-filter-or')).toHaveCount(0);
+  await expect(page.locator('.tsml-filter-and')).toHaveText('AND');
+});
+
+test('keeps grouped chips within a narrow viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await load(page, '?type=women/young-people/english&weekday=monday/tuesday');
+
+  const toggle = page.getByRole('button', { name: '5 active filters' });
+  const expression = page.locator('.tsml-filter-expression');
+  const clear = page.getByRole('button', { name: 'Clear all' });
+
+  // collapsed by default on mobile
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(expression).toBeHidden();
+  await expect(clear).toBeVisible();
+
+  // expand using the keyboard
+  await toggle.press('Enter');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(expression).toBeVisible();
+  await expect(page.locator('.tsml-filter-or')).toHaveCount(2);
+  await expect(page.locator('.tsml-filter-and')).toHaveCount(2);
+
+  const fits = await expression.evaluate(element => {
+    const bounds = element.getBoundingClientRect();
+    return (
+      bounds.left >= 0 &&
+      bounds.right <= window.innerWidth &&
+      element.scrollWidth <= element.clientWidth
+    );
+  });
+
+  expect(fits).toBe(true);
+  await expect(clear).toBeVisible();
+
+  // collapse again
+  await toggle.press('Enter');
+  await expect(expression).toBeHidden();
+
+  // desktop always displays the full expression
+  await page.setViewportSize({ width: 1024, height: 800 });
+  await expect(toggle).toBeHidden();
+  await expect(expression).toBeVisible();
+
+  // restore the mobile layout
+  await page.setViewportSize({ width: 320, height: 800 });
+  await expect(toggle).toBeVisible();
+  await expect(expression).toBeHidden();
+
+  // clearing remains available while collapsed
+  await clear.click();
+  await expect(names(page)).toHaveCount(3);
+  await expect(toggle).toBeHidden();
+});
+
+test('shows up to three selected filters on mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await load(page, '?type=women/young-people/english');
+
+  await expect(page.locator('.tsml-filter-toggle')).toBeHidden();
+  await expect(page.locator('.tsml-filter-expression')).toBeVisible();
+  await expect(page.locator('.tsml-chip')).toHaveCount(3);
+
+  await page.getByRole('button', { name: 'Remove Young People' }).click();
+  await expect(page.locator('.tsml-chip')).toHaveCount(2);
 });
 
 test('supports custom groups', async ({ page }) => {

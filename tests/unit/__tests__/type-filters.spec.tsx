@@ -238,6 +238,41 @@ describe('active filters', () => {
     expect(screen.queryByRole('button', { name: 'Clear all' })).toBeNull();
   });
 
+  it('groups OR selections and separates AND groups', () => {
+    renderControls('?region=city/downtown&type=women/young-people/spanish');
+    const filterGroups = () =>
+      [...document.querySelectorAll('.tsml-filter-group')].map(group =>
+        [...group.querySelectorAll('.tsml-chip')].map(chip => chip.textContent)
+      );
+
+    expect(filterGroups()).toEqual([
+      ['City', 'Downtown'],
+      ['Women', 'Young People'],
+      ['Spanish'],
+    ]);
+    expect(screen.getAllByText('OR', { exact: true })).toHaveLength(2);
+    expect(screen.getAllByText('AND', { exact: true })).toHaveLength(2);
+
+    fireEvent.click(button('Remove Young People'));
+    expect(filterGroups()).toEqual([
+      ['City', 'Downtown'],
+      ['Women'],
+      ['Spanish'],
+    ]);
+    expect(screen.getAllByText('OR', { exact: true })).toHaveLength(1);
+    expect(url().get('type')).toBe('women/spanish');
+  });
+
+  it('keeps attendance and ungrouped types in separate AND groups', () => {
+    renderControls('?type=online/custom/women/young-people');
+    const groups = [...document.querySelectorAll('.tsml-filter-group')];
+    expect(
+      groups.map(group => group.querySelectorAll('.tsml-chip').length)
+    ).toEqual([1, 1, 2]);
+    expect(screen.getAllByText('AND', { exact: true })).toHaveLength(2);
+    expect(screen.getAllByText('OR', { exact: true })).toHaveLength(1);
+  });
+
   it('removes a single filter', () => {
     renderControls('?type=online/women&weekday=monday&search=foo');
     fireEvent.click(button('Remove Women'));

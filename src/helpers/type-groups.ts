@@ -148,22 +148,29 @@ export function getTypeGroup(
 // online). in the rest, it can match any. ungrouped types always have to match
 const matchAllGroups = ['attendance', 'features', 'other'];
 
-// get lists of slugs for the selected types, to be intersected with each other
-export function getTypeMatches(options: Index[], selected: string[]) {
-  const matchAny = new Map<string, Set<string>>();
+// group selected keys with OR within each group and AND between groups.
+// use the same groups for filtering and for displaying the active filters.
+export function getTypeMatchGroups(options: Index[], selected: string[]) {
+  const matchAny = new Map<string, string[]>();
   const matches: string[][] = [];
 
   selected.forEach(key => {
     const option = getIndexByKey(options, key);
-    const slugs = option?.slugs ?? [];
     if (option?.group && !matchAllGroups.includes(option.group)) {
-      const group = matchAny.get(option.group) ?? new Set();
-      slugs.forEach(slug => group.add(slug));
+      const group = matchAny.get(option.group) ?? [];
+      group.push(key);
       matchAny.set(option.group, group);
     } else {
-      matches.push(slugs);
+      matches.push([key]);
     }
   });
 
-  return [...matches, ...[...matchAny.values()].map(slugs => [...slugs])];
+  return [...matches, ...matchAny.values()];
+}
+
+// get lists of slugs for the selected types, to be intersected with each other
+export function getTypeMatches(options: Index[], selected: string[]) {
+  return getTypeMatchGroups(options, selected).map(keys => [
+    ...new Set(keys.flatMap(key => getIndexByKey(options, key)?.slugs ?? [])),
+  ]);
 }
