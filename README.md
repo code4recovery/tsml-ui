@@ -113,6 +113,20 @@ var tsml_react_config = {
 };
 ```
 
+### Hide the title or controls
+
+Use `show` to hide the heading, or the search, filters, and list / map buttons. For example, you can hide the title to add your own heading above TSML UI:
+
+```js
+var tsml_react_config = {
+  show: {
+    title: false,
+  },
+};
+```
+
+The browser tab still describes the current filters when the title is hidden.
+
 ### Flag types inline next to meeting names
 
 Certain special-interest types are flagged inline next to the meeting name in the list view (and on the meeting detail page). By default, this is set to Men (`M`) and Women (`W`):

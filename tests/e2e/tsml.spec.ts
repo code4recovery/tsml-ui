@@ -93,3 +93,27 @@ test.describe('meeting detail', () => {
     await expect(page.getByText('Wednesday Evening Group')).toBeVisible();
   });
 });
+
+test('hides the title and controls when configured', async ({ page }) => {
+  await page.addInitScript(() =>
+    Object.assign(window, {
+      tsml_react_config: {
+        defaults: { type: ['closed'] },
+        show: { controls: false, title: false },
+      },
+    })
+  );
+  await mockApi(page);
+  await page.goto('/tests/e2e/fixture.html');
+  await expect(meetingCell(page, 'Wednesday Evening Group')).toBeVisible({
+    timeout: 15000,
+  });
+  await expect(page.locator('td.tsml-name')).toHaveCount(1);
+  await expect(page.locator('h1')).toHaveCount(0);
+  await expect(page.getByRole('searchbox')).toHaveCount(0);
+  await expect(page).toHaveTitle('Closed Meetings');
+
+  // the meeting's name isn't affected
+  await page.getByRole('link', { name: 'Wednesday Evening Group' }).click();
+  await expect(page.locator('h1')).toContainText('Wednesday Evening Group');
+});
