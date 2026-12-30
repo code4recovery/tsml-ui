@@ -66,12 +66,14 @@ export const th: Translation = {
   provided_by: 'รายการนี้จัดทำโดย:',
   region: 'ภูมิภาค',
   region_any: 'ทุกพื้นที่',
+  region_multiple: 'ภูมิภาค (%count%)',
   remove: 'ลบ %filter%',
   reset: 'รีเซ็ต',
   seventh_tradition: 'ธรรมเนียมที่เจ็ด',
   share: 'การแบ่งปันกัน',
   time: 'เวลา',
   time_any: 'ทุกเวลา',
+  time_multiple: 'เวลา (%count%)',
   title: {
     weekday: '%weekday%',
     time: '%time%',
@@ -110,5 +112,6 @@ export const th: Translation = {
     map: 'แผนที่',
   },
   weekday_any: 'ทุกวัน',
+  weekday_multiple: 'วัน (%count%)',
   your_time: 'เวลาของคุณ',
 };

@@ -109,16 +109,15 @@ Leave out `extends` to define your own groups. This is best for other programs, 
 ```js
 var tsml_react_config = {
   type_groups: {
-    access: ['O', 'C'], // always visible at the top
     communities: ['M', 'W', 'Y'],
     'Meeting Format': ['BE', 'SP', 'ST'],
   },
 };
 ```
 
-Groups appear in the order listed, and types that aren't in one go under "Other." The names `communities`, `features`, `format`, and `languages` are translated, and can be changed with `strings.type_groups`.
+In-person / Online are always at the top. Groups appear in the order listed, and types that aren't in one go under "Other." The names `communities`, `features`, `format`, and `languages` are translated, and can be changed with `strings.type_groups`.
 
-Groups only organize the dropdown. When several types are selected, meetings must match all of them, whether or not they're in the same group.
+When several types are selected, meetings must match all of them. With groups, meetings can match any of the selected types in the same group, such as English or Spanish. In-person / Online, `features`, and "Other" still require all of them. Only one of Open or Closed can be selected at a time.
 
 ### Override type descriptions
 

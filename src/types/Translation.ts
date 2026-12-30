@@ -64,12 +64,14 @@ export interface Translation {
   provided_by: string;
   region: string;
   region_any: string;
+  region_multiple: string;
   remove: string;
   reset: string;
   seventh_tradition: string;
   share: string;
   time: string;
   time_any: string;
+  time_multiple: string;
   title: {
     weekday: string;
     time: string;
@@ -98,5 +100,6 @@ export interface Translation {
     map: string;
   };
   weekday_any: string;
+  weekday_multiple: string;
   your_time: string;
 }

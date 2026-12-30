@@ -2,14 +2,19 @@ import {
   Dispatch,
   Fragment,
   KeyboardEvent,
-  MouseEvent,
   SetStateAction,
+  useEffect,
   useRef,
   useState,
 } from 'react';
 
 import { useNavigate } from 'react-router-dom';
-import { formatUrl, getIndexByKey, formatString as i18n } from '../helpers';
+import {
+  formatSlug,
+  formatUrl,
+  getIndexByKey,
+  formatString as i18n,
+} from '../helpers';
 import {
   type Data,
   useData,
@@ -21,6 +26,10 @@ import { dropdownButtonCss, dropdownCss } from '../styles';
 import type { Index } from '../types';
 
 import TypeOptions from './TypeOptions';
+
+// get keys for a list of options and their descendants, in display order
+const getKeys = (options: Index[]): string[] =>
+  options.flatMap(({ children, key }) => [key, ...getKeys(children ?? [])]);
 
 export default function Dropdown({
   defaultValue,
@@ -39,100 +48,131 @@ export default function Dropdown({
   const { input } = useInput();
   const { waitingForLocation } = useLocation();
   const options = indexes[filter];
-  const values =
-    filter === 'distance'
-      ? input.distance
-        ? [`${input.distance}`]
-        : []
-      : (input[filter as keyof typeof input] as string[]);
-  const [expanded, setExpanded] = useState<string[]>([]);
   const button = useRef<HTMLButtonElement>(null);
 
-  // handle expand toggle
-  const toggleExpanded = (e: MouseEvent<HTMLButtonElement>, key: string) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (!expanded.includes(key)) {
-      setExpanded(expanded.concat(key));
-    } else {
-      setExpanded(expanded.filter(item => item !== key));
-    }
+  // distance is a maximum, so only one can be selected
+  const multiple = filter !== 'distance';
+  const values: string[] = multiple
+    ? input[filter]
+    : input.distance
+      ? [`${input.distance}`]
+      : [];
+
+  // start with options open if they contain a selection
+  const [expanded, setExpanded] = useState<string[]>(() =>
+    getKeys(options).filter(key =>
+      getKeys(getIndexByKey(options, key)?.children ?? []).some(child =>
+        values.includes(child)
+      )
+    )
+  );
+
+  const toggleExpanded = (key: string) =>
+    setExpanded(
+      expanded.includes(key)
+        ? expanded.filter(item => item !== key)
+        : [...expanded, key]
+    );
+
+  // track the selection locally, since input only updates after navigating
+  const [selected, setSelected] = useState(values);
+
+  useEffect(() => {
+    setSelected(values);
+  }, [values.join('/')]);
+
+  const setValues = (keys: string[]) => {
+    setSelected(keys);
+    navigate(
+      formatUrl(
+        {
+          ...input,
+          [filter]: multiple
+            ? keys
+            : keys.length
+              ? parseInt(keys[0])
+              : undefined,
+        },
+        settings
+      )
+    );
   };
 
-  // set filter: pass it up to parent
-  const setFilter = (
-    e: MouseEvent<HTMLButtonElement>,
-    filter: keyof typeof indexes,
-    value?: string
-  ) => {
-    e.preventDefault();
-
-    if (filter === 'distance') {
-      navigate(
-        formatUrl(
-          { ...input, distance: value ? parseInt(value) : undefined },
-          settings
+  // a meeting is either open or closed, so selecting one unselects the other.
+  // these codes have the same meaning in every program
+  const openClosed =
+    filter === 'type'
+      ? ['O', 'C'].map(type =>
+          formatSlug(strings.types[type as keyof typeof strings.types])
         )
-      );
-    } else {
-      // add or remove from filters
-      let currentValues = [...(input[filter] as string[])];
+      : [];
 
-      if (value) {
-        const index = currentValues.indexOf(value);
-        if (e.metaKey || e.ctrlKey) {
-          if (index === -1) {
-            currentValues.push(value);
-            currentValues.sort();
-          } else {
-            // Remove the value
-            currentValues.splice(index, 1);
-          }
-        } else {
-          // Single value, directly set the value
-          currentValues = [value];
-        }
-      } else {
-        // Remove the filter from search params if no value is provided
-        currentValues = [];
-      }
-      navigate(formatUrl({ ...input, [filter]: currentValues }, settings));
+  const toggleValue = (key: string) => {
+    if (selected.includes(key)) {
+      setValues(selected.filter(item => item !== key));
+      return;
     }
+    const replaces = openClosed.includes(key) ? openClosed : [];
+    const order = getKeys(options);
+    setValues(
+      [...selected.filter(item => !replaces.includes(item)), key].sort(
+        (a, b) => order.indexOf(a) - order.indexOf(b)
+      )
+    );
   };
 
-  const renderDropdownItem = (
-    { key, name, slugs, children }: Index,
-    parentExpanded: boolean = true
-  ) => {
-    return !slugs.length ? null : (
+  const renderOption = ({ children, key, name, slugs }: Index) => {
+    if (!slugs.length) return null;
+
+    const content = (
+      <>
+        <span>{name}</span>
+        <span
+          aria-label={
+            slugs.length === 1
+              ? strings.match_single
+              : i18n(strings.match_multiple, { count: slugs.length })
+          }
+          role="img"
+        >
+          {slugs.length}
+        </span>
+      </>
+    );
+
+    return (
       <Fragment key={key}>
-        <div className="tsml-dropdown__item" data-active={values.includes(key)}>
-          <button
-            className="tsml-dropdown__button"
-            onClick={e => setFilter(e, filter, key)}
-            tabIndex={parentExpanded ? 0 : -1}
-          >
-            <span>{name}</span>
-            <span
-              aria-label={
-                slugs.length === 1
-                  ? strings.match_single
-                  : i18n(strings.match_multiple, {
-                      count: slugs.length,
-                    })
-              }
+        <div
+          className="tsml-dropdown__item"
+          data-active={!multiple && selected.includes(key)}
+        >
+          {multiple ? (
+            <label className="tsml-dropdown__button">
+              <input
+                checked={selected.includes(key)}
+                onChange={() => toggleValue(key)}
+                type="checkbox"
+              />
+              {content}
+            </label>
+          ) : (
+            <button
+              className="tsml-dropdown__button"
+              onClick={() => setValues([key])}
+              type="button"
             >
-              {slugs.length}
-            </span>
-          </button>
+              {content}
+            </button>
+          )}
           {!!children?.length && (
             <button
-              className="tsml-dropdown__expand"
-              data-expanded={expanded.includes(key)}
-              onClick={e => toggleExpanded(e, key)}
               aria-label={
                 expanded.includes(key) ? strings.collapse : strings.expand
               }
+              className="tsml-dropdown__expand"
+              data-expanded={expanded.includes(key)}
+              onClick={() => toggleExpanded(key)}
+              type="button"
             />
           )}
         </div>
@@ -141,16 +181,14 @@ export default function Dropdown({
             className="tsml-dropdown__children"
             data-expanded={expanded.includes(key)}
           >
-            {children.map(child =>
-              renderDropdownItem(child, expanded.includes(key))
-            )}
+            {children.map(renderOption)}
           </div>
         )}
       </Fragment>
     );
   };
 
-  // the types menu stays open while selecting, so it needs a keyboard way out
+  // menus stay open while selecting, so they need a keyboard way out
   const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key !== 'Escape' || !open) return;
     setDropdown(undefined);
@@ -158,8 +196,8 @@ export default function Dropdown({
   };
 
   const label =
-    filter === 'type' && values.length > 1
-      ? i18n(strings.type_multiple, { count: values.length })
+    multiple && values.length > 1
+      ? i18n(strings[`${filter}_multiple`], { count: values.length })
       : values.map(value => getIndexByKey(options, value)?.name).join(' + ');
 
   return (
@@ -180,24 +218,25 @@ export default function Dropdown({
       <div
         aria-labelledby={filter}
         className="tsml-dropdown"
-        // keep the types menu open while selecting
-        onClick={filter === 'type' ? e => e.stopPropagation() : undefined}
+        // keep the menu open while selecting
+        onClick={multiple ? e => e.stopPropagation() : undefined}
         style={{ display: open ? 'block' : 'none' }}
       >
+        <div className="tsml-dropdown__item" data-active={!selected.length}>
+          <button
+            className="tsml-dropdown__button"
+            onClick={() => setValues([])}
+            type="button"
+          >
+            {defaultValue}
+          </button>
+        </div>
         {filter === 'type' ? (
-          <TypeOptions />
+          <TypeOptions renderOption={renderOption} selected={selected} />
         ) : (
           <>
-            <div data-active={!values.length} className="tsml-dropdown__item">
-              <button
-                className="tsml-dropdown__button"
-                onClick={e => setFilter(e, filter, undefined)}
-              >
-                {defaultValue}
-              </button>
-            </div>
             {!!options?.length && <hr />}
-            {options?.map(option => renderDropdownItem(option))}
+            {options?.map(renderOption)}
           </>
         )}
       </div>

@@ -67,12 +67,14 @@ export const pt: Translation = {
   provided_by: 'Este anúncio é fornecido por:',
   region: 'Região',
   region_any: 'Qualquer Local',
+  region_multiple: 'Regiões (%count%)',
   remove: 'Remover %filter%',
   reset: 'Redefinir',
   seventh_tradition: 'Sétima Tradição',
   share: 'Partilhar',
   time: 'Hora',
   time_any: 'Qualquer Altura',
+  time_multiple: 'Horas (%count%)',
   title: {
     weekday: '%weekday%',
     time: '%time%',
@@ -111,5 +113,6 @@ export const pt: Translation = {
     map: 'Mapa',
   },
   weekday_any: 'Qualquer Dia',
+  weekday_multiple: 'Dias (%count%)',
   your_time: 'Sua Hora',
 };

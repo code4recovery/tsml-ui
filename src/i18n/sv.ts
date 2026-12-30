@@ -66,12 +66,14 @@ export const sv: Translation = {
   provided_by: 'Denna lista tillhandahålls av:',
   region: 'Region',
   region_any: 'Överallt',
+  region_multiple: 'Regioner (%count%)',
   remove: 'Ta bort %filter%',
   reset: 'Återställ',
   seventh_tradition: 'Sjunde Traditionen',
   share: 'Dela',
   time: 'Tid',
   time_any: 'Alla tider',
+  time_multiple: 'Tider (%count%)',
   title: {
     weekday: '%weekday%',
     time: '%time%',
@@ -110,5 +112,6 @@ export const sv: Translation = {
     map: 'Karta',
   },
   weekday_any: 'Alla Dagar',
+  weekday_multiple: 'Dagar (%count%)',
   your_time: 'Din Tid',
 };

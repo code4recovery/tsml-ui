@@ -67,12 +67,14 @@ export const sk: Translation = {
   provided_by: 'Tento zoznam poskytuje:',
   region: 'Kraj',
   region_any: 'Kdekoľvek',
+  region_multiple: 'Kraje (%count%)',
   remove: 'Zmazať %filter%',
   reset: 'Obnoviť',
   seventh_tradition: 'Siedma tradícia',
   share: 'Zdieľať',
   time: 'Čas',
   time_any: 'Kedykoľvek',
+  time_multiple: 'Časy (%count%)',
   title: {
     weekday: '%weekday%',
     time: '%time%',
@@ -111,5 +113,6 @@ export const sk: Translation = {
     map: 'Mapa',
   },
   weekday_any: 'Ktorýkoľvek deň',
+  weekday_multiple: 'Dni (%count%)',
   your_time: 'Váš čas',
 };

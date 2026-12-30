@@ -45,13 +45,15 @@ test('selects several types without closing the menu', async ({ page }) => {
   await page.getByRole('checkbox', { name: 'Women' }).check();
   await expect(names(page)).toHaveCount(1);
 
-  // all are required, across groups and within them
+  // any within a group
+  await page.getByRole('checkbox', { name: 'Young People' }).check();
+  await expect(names(page)).toHaveCount(2);
+
+  // all across groups
   await page.getByRole('button', { name: 'Language' }).click();
   await page.getByRole('checkbox', { name: 'English' }).check();
   await expect(names(page)).toHaveCount(1);
-  await expect(page).toHaveTitle('English + Women Meetings');
-  await page.getByRole('checkbox', { name: 'Young People' }).check();
-  await expect(names(page)).toHaveCount(0);
+  await expect(page).toHaveTitle('English + Women + Young People Meetings');
   await expect(page.locator('button#type')).toHaveText('Types (3)');
 
   await page.getByRole('checkbox', { name: 'English' }).press('Escape');
@@ -119,7 +121,7 @@ test('supports custom groups', async ({ page }) => {
   await page.getByRole('button', { name: 'Focus' }).click();
   await page.getByRole('checkbox', { name: 'Women' }).check();
   await page.getByRole('checkbox', { name: 'Young People' }).check();
-  await expect(names(page)).toHaveCount(0);
+  await expect(names(page)).toHaveCount(2);
   await page.getByRole('button', { name: 'Other' }).click();
   await expect(page.getByRole('checkbox', { name: 'English' })).toBeVisible();
 });
@@ -127,15 +129,50 @@ test('supports custom groups', async ({ page }) => {
 test('keeps both selections when clicking quickly', async ({ page }) => {
   await load(page);
   await openTypes(page);
-  await page.evaluate(() => {
-    const boxes = document.querySelectorAll<HTMLInputElement>(
-      '#tsml-ui input[type="checkbox"]'
-    );
+  await page.getByRole('button', { name: 'Communities' }).click();
+  await page.getByRole('group', { name: 'Communities' }).evaluate(group => {
+    const boxes = group.querySelectorAll('input');
     boxes[0].click();
     boxes[1].click();
   });
   await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(2);
   await expect(page.getByRole('button', { name: /^Remove/ })).toHaveCount(2);
+});
+
+test('keeps the types menu on screen', async ({ page }) => {
+  await page.setViewportSize({ width: 1000, height: 800 });
+  await load(page);
+  await openTypes(page);
+  const menu = page.locator('button#type + .tsml-dropdown');
+  const { width, x } = (await menu.boundingBox())!;
+  expect(x + width).toBeLessThanOrEqual(1000);
+});
+
+test('selects several days without closing the menu', async ({ page }) => {
+  await load(page);
+  await page.locator('button#weekday').click();
+  await page.getByRole('checkbox', { name: 'Monday' }).check();
+  await expect(names(page)).toHaveCount(1);
+  await page.getByRole('checkbox', { name: 'Tuesday' }).check();
+  await expect(names(page)).toHaveCount(2);
+  await expect(page.locator('button#weekday')).toHaveText('Days (2)');
+});
+
+test('selects either open or closed', async ({ page }) => {
+  await load(page);
+  await openTypes(page);
+  await page.getByRole('button', { name: 'Other' }).click();
+  const open = page.getByRole('checkbox', { name: 'Open' });
+  const closed = page.getByRole('checkbox', { name: 'Closed' });
+
+  await open.check();
+  await expect(names(page)).toHaveCount(2);
+  await closed.check();
+  await expect(open).not.toBeChecked();
+  await expect(names(page)).toHaveCount(1);
+  await expect(page).toHaveURL(/type=closed$/);
+  await closed.uncheck();
+  await expect(names(page)).toHaveCount(3);
 });
 
 test('opens groups that contain a selection from the URL', async ({ page }) => {
@@ -193,7 +230,7 @@ test('can recover when nothing matches', async ({ page }) => {
 });
 
 test('open menu has no detectable a11y violations', async ({ page }) => {
-  await load(page, '?type=women');
+  await load(page, '?type=open/women');
   await openTypes(page);
   // let the button's hover transition finish before checking contrast
   await page.mouse.move(0, 0);

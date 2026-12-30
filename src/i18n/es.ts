@@ -66,12 +66,14 @@ export const es: Translation = {
   provided_by: 'Este listado es proporcionado por:',
   region: 'Región',
   region_any: 'Todos lados',
+  region_multiple: 'Regiones (%count%)',
   remove: 'Quitar %filter%',
   reset: 'Reiniciar',
   seventh_tradition: 'Séptima Tradición',
   share: 'Compartir',
   time: 'Hora',
   time_any: 'Cualquier momento',
+  time_multiple: 'Horas (%count%)',
   title: {
     weekday: '%weekday%',
     time: '%time%',
@@ -110,5 +112,6 @@ export const es: Translation = {
     map: 'Mapa',
   },
   weekday_any: 'Cualquier día',
+  weekday_multiple: 'Días (%count%)',
   your_time: 'Su hora',
 };

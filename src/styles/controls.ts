@@ -40,7 +40,7 @@ export const controlsCss = css`
       right: auto;
     }
 
-    & > div:last-child > div > div {
+    & > div:nth-last-of-type(-n + 2) > div > div {
       right: 0 !important;
     }
   }

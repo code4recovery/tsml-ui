@@ -67,12 +67,14 @@ export const nl: Translation = {
   provided_by: 'Deze lijst wordt aangeboden door:',
   region: 'Plaats',
   region_any: 'Overal',
+  region_multiple: 'Plaatsen (%count%)',
   remove: 'Verwijder %filter%',
   reset: 'Herstellen',
   seventh_tradition: 'Zevende Traditie',
   share: 'Deel',
   time: 'Tijd',
   time_any: 'Elke Tijd',
+  time_multiple: 'Tijden (%count%)',
   title: {
     weekday: '%weekday%',
     time: '%time%',
@@ -111,5 +113,6 @@ export const nl: Translation = {
     map: 'Kaart',
   },
   weekday_any: 'Elke Dag',
+  weekday_multiple: 'Dagen (%count%)',
   your_time: 'Uw Tijd',
 };

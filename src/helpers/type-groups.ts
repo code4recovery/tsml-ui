@@ -1,3 +1,6 @@
+import type { Index } from '../types';
+import { getIndexByKey } from './get-index-by-key';
+
 type TypeGroups = Record<string, string[]>;
 
 // added by TSML UI, so they're always grouped, at the top of the dropdown
@@ -7,7 +10,6 @@ const attendanceTypes = ['active', 'inactive', 'in-person', 'online'];
 // are opt-in because other programs use the same codes for different types
 const aaTypeGroups: TypeGroups = {
   // the order here is the order they're displayed in
-  access: ['O', 'C'],
   format: [
     '11',
     '12x12',
@@ -139,4 +141,26 @@ export function getTypeGroup(
   return (
     Object.keys(groups).find(group => groups[group].includes(type)) ?? 'other'
   );
+}
+
+// groups where a meeting has to match all of the selected types (eg in-person +
+// online means hybrid). ungrouped types always have to match
+const matchAllGroups = ['attendance', 'features', 'other'];
+
+// get lists of slugs for the selected types, to be intersected with each other.
+// in most groups a meeting can match any type (Women OR Young People)
+export function getTypeMatches(options: Index[], selected: string[]) {
+  const matches: string[][] = [];
+  const matchAny: Record<string, string[]> = {};
+
+  selected.forEach(key => {
+    const { group, slugs = [] } = getIndexByKey(options, key) ?? {};
+    if (!group || matchAllGroups.includes(group)) {
+      matches.push(slugs);
+    } else {
+      matchAny[group] = [...(matchAny[group] ?? []), ...slugs];
+    }
+  });
+
+  return [...matches, ...Object.values(matchAny)];
 }

@@ -54,6 +54,14 @@ const checkbox = (name: RegExp) => screen.getByRole('checkbox', { name });
 const typeMenu = () =>
   document.querySelector<HTMLElement>('button#type + .tsml-dropdown')!;
 
+const mockIndexes = (indexes: object) => {
+  const data = mocks.useData();
+  mocks.useData.mockReturnValue({
+    ...data,
+    indexes: { ...data.indexes, ...indexes },
+  });
+};
+
 beforeEach(() => {
   mocks.useData.mockReturnValue({
     capabilities: {
@@ -216,20 +224,92 @@ describe('custom type groups', () => {
 });
 
 describe('other dropdowns', () => {
-  it('selects one item, or several with the command key', () => {
+  it('selects several regions without closing the menu', () => {
     renderControls();
     fireEvent.click(button('Anywhere'));
     fireEvent.click(button('Expand'));
     expect(button('Collapse')).toBeInTheDocument();
 
-    const downtown = screen.getByText('Downtown');
-    fireEvent.click(button(/^City/));
-    expect(url().get('region')).toBe('city');
-    fireEvent.click(downtown, { metaKey: true });
+    fireEvent.click(checkbox(/Downtown/));
+    expect(url().get('region')).toBe('downtown');
+    fireEvent.click(checkbox(/City/));
     expect(url().get('region')).toBe('city/downtown');
-    fireEvent.click(downtown, { metaKey: true });
-    expect(url().get('region')).toBe('city');
+    expect(button('Regions (2)')).toHaveAttribute('aria-expanded', 'true');
+
+    fireEvent.click(checkbox(/City/));
+    expect(url().get('region')).toBe('downtown');
   });
+
+  it('expands regions that contain a selection', () => {
+    renderControls('?region=downtown');
+    fireEvent.click(button('Downtown'));
+    expect(button('Collapse')).toBeInTheDocument();
+    expect(checkbox(/Downtown/)).toBeChecked();
+  });
+
+  it('lists selected days in order', () => {
+    mockIndexes({
+      weekday: [
+        { key: 'monday', name: 'Monday', slugs: ['a'] },
+        { key: 'friday', name: 'Friday', slugs: ['b'] },
+      ],
+    });
+    renderControls();
+    fireEvent.click(button('Any Day'));
+    fireEvent.click(checkbox(/Friday/));
+    fireEvent.click(checkbox(/Monday/));
+    expect(url().get('weekday')).toBe('monday/friday');
+    expect(button('Days (2)')).toBeInTheDocument();
+  });
+
+  it('selects one distance at a time', () => {
+    mockIndexes({
+      distance: [
+        { key: '5', name: '5 mi', slugs: ['a'] },
+        { key: '10', name: '10 mi', slugs: ['a', 'b'] },
+      ],
+    });
+    renderControls('?mode=location');
+    fireEvent.click(button('Any Distance'));
+    fireEvent.click(button(/^5 mi/));
+    expect(url().get('distance')).toBe('5');
+    expect(button('5 mi')).toHaveAttribute('aria-expanded', 'false');
+
+    fireEvent.click(button('5 mi'));
+    fireEvent.click(button(/^10 mi/));
+    expect(url().get('distance')).toBe('10');
+  });
+});
+
+describe('open and closed', () => {
+  it.each([
+    ['aa', 'other'],
+    [undefined, undefined],
+  ] as const)(
+    'unselect each other when groups are %s',
+    (type_groups, group) => {
+      mockIndexes({
+        type: [
+          { group, key: 'closed', name: 'Closed', slugs: ['a'] },
+          { group, key: 'open', name: 'Open', slugs: ['b'] },
+          { group, key: 'custom', name: 'Custom', slugs: ['b'] },
+        ],
+      });
+      renderControls('?type=custom', { type_groups });
+      fireEvent.click(button('Custom'));
+
+      fireEvent.click(checkbox(/Open/));
+      expect(url().get('type')).toBe('open/custom');
+
+      fireEvent.click(checkbox(/Closed/));
+      expect(checkbox(/Open/)).not.toBeChecked();
+      expect(checkbox(/Closed/)).toBeChecked();
+      expect(url().get('type')).toBe('closed/custom');
+
+      fireEvent.click(checkbox(/Closed/));
+      expect(url().get('type')).toBe('custom');
+    }
+  );
 });
 
 describe('active filters', () => {

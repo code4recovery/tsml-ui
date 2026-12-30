@@ -71,12 +71,14 @@ export const lv: Translation = {
   provided_by: 'Sarakstu nodrošina:',
   region: 'Reģions',
   region_any: 'Visur',
+  region_multiple: 'Reģioni (%count%)',
   remove: 'Noņemt %filter%',
   reset: 'Atiestatīt',
   seventh_tradition: 'Septītā tradīcija',
   share: 'Kopīgot',
   time: 'Laiks',
   time_any: 'Jebkurā laikā',
+  time_multiple: 'Laiki (%count%)',
   title: {
     weekday: '%weekday%',
     time: '%time%',
@@ -115,5 +117,6 @@ export const lv: Translation = {
     map: 'Karte',
   },
   weekday_any: 'Jebkura diena',
+  weekday_multiple: 'Dienas (%count%)',
   your_time: 'Jūsu laiks',
 };

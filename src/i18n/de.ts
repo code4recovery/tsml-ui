@@ -67,12 +67,14 @@ export const de: Translation = {
   provided_by: 'Dieser Eintrag wird bereitgestellt von:',
   region: 'Region',
   region_any: 'Überall',
+  region_multiple: 'Regionen (%count%)',
   remove: '%filter% entfernen',
   reset: 'Zurücksetzen',
   seventh_tradition: 'Siebte Tradition',
   share: 'Teilen',
   time: 'Uhrzeit',
   time_any: 'Jede Uhrzeit',
+  time_multiple: 'Uhrzeiten (%count%)',
   title: {
     weekday: '%weekday%',
     time: '%time%',
@@ -111,5 +113,6 @@ export const de: Translation = {
     map: 'Karte',
   },
   weekday_any: 'Jeder Tag',
+  weekday_multiple: 'Tage (%count%)',
   your_time: 'Deine Zeit',
 };
