@@ -13,7 +13,9 @@ import {
   formatSlug,
   formatUrl,
   getIndexByKey,
+  getKeys,
   formatString as i18n,
+  toggleOption,
 } from '../helpers';
 import {
   type Data,
@@ -26,10 +28,6 @@ import { dropdownButtonCss, dropdownCss } from '../styles';
 import type { Index } from '../types';
 
 import TypeOptions from './TypeOptions';
-
-// get keys for a list of options and their descendants, in display order
-const getKeys = (options: Index[]): string[] =>
-  options.flatMap(({ children, key }) => [key, ...getKeys(children ?? [])]);
 
 export default function Dropdown({
   defaultValue,
@@ -107,22 +105,24 @@ export default function Dropdown({
         )
       : [];
 
-  const toggleValue = (key: string) => {
-    if (selected.includes(key)) {
-      setValues(selected.filter(item => item !== key));
-      return;
-    }
-    const replaces = openClosed.includes(key) ? openClosed : [];
-    const order = getKeys(options);
+  const toggleValue = (key: string) =>
     setValues(
-      [...selected.filter(item => !replaces.includes(item)), key].sort(
-        (a, b) => order.indexOf(a) - order.indexOf(b)
+      toggleOption(
+        options,
+        selected,
+        key,
+        openClosed.includes(key) ? openClosed : []
       )
     );
-  };
 
-  const renderOption = ({ children, key, name, slugs }: Index) => {
+  const renderOption = (
+    { children, key, name, slugs }: Index,
+    parentChecked = false
+  ) => {
     if (!slugs.length) return null;
+
+    // selecting a region includes all of the regions inside it
+    const checked = parentChecked || selected.includes(key);
 
     const content = (
       <>
@@ -149,7 +149,7 @@ export default function Dropdown({
           {multiple ? (
             <label className="tsml-dropdown__button">
               <input
-                checked={selected.includes(key)}
+                checked={checked}
                 onChange={() => toggleValue(key)}
                 type="checkbox"
               />
@@ -181,7 +181,7 @@ export default function Dropdown({
             className="tsml-dropdown__children"
             data-expanded={expanded.includes(key)}
           >
-            {children.map(renderOption)}
+            {children.map(child => renderOption(child, checked))}
           </div>
         )}
       </Fragment>
@@ -232,11 +232,14 @@ export default function Dropdown({
           </button>
         </div>
         {filter === 'type' ? (
-          <TypeOptions renderOption={renderOption} selected={selected} />
+          <TypeOptions
+            renderOption={option => renderOption(option)}
+            selected={selected}
+          />
         ) : (
           <>
             {!!options?.length && <hr />}
-            {options?.map(renderOption)}
+            {options?.map(option => renderOption(option))}
           </>
         )}
       </div>

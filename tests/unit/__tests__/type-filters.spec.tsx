@@ -75,7 +75,10 @@ beforeEach(() => {
       distance: [],
       region: [
         {
-          children: [{ key: 'downtown', name: 'Downtown', slugs: ['a'] }],
+          children: [
+            { key: 'downtown', name: 'Downtown', slugs: ['a'] },
+            { key: 'uptown', name: 'Uptown', slugs: ['b'] },
+          ],
           key: 'city',
           name: 'City',
           slugs: ['a', 'b'],
@@ -231,13 +234,32 @@ describe('other dropdowns', () => {
     expect(button('Collapse')).toBeInTheDocument();
 
     fireEvent.click(checkbox(/Downtown/));
-    expect(url().get('region')).toBe('downtown');
-    fireEvent.click(checkbox(/City/));
-    expect(url().get('region')).toBe('city/downtown');
+    fireEvent.click(checkbox(/Uptown/));
+    expect(url().get('region')).toBe('downtown/uptown');
     expect(button('Regions (2)')).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('checks regions inside a checked region', () => {
+    renderControls('?region=city');
+    fireEvent.click(button('City'));
+    fireEvent.click(button('Expand'));
+    expect(checkbox(/Downtown/)).toBeChecked();
+    expect(checkbox(/Uptown/)).toBeChecked();
+
+    // unchecking one keeps the other
+    fireEvent.click(checkbox(/Downtown/));
+    expect(checkbox(/City/)).not.toBeChecked();
+    expect(checkbox(/Downtown/)).not.toBeChecked();
+    expect(checkbox(/Uptown/)).toBeChecked();
+    expect(url().get('region')).toBe('uptown');
 
     fireEvent.click(checkbox(/City/));
-    expect(url().get('region')).toBe('downtown');
+    expect(checkbox(/Downtown/)).toBeChecked();
+    expect(url().get('region')).toBe('city');
+
+    fireEvent.click(checkbox(/City/));
+    expect(checkbox(/Uptown/)).not.toBeChecked();
+    expect(url().has('region')).toBe(false);
   });
 
   it('expands regions that contain a selection', () => {
