@@ -67,11 +67,14 @@ export const nl: Translation = {
   provided_by: 'Deze lijst wordt aangeboden door:',
   region: 'Plaats',
   region_any: 'Overal',
+  region_multiple: 'Plaatsen (%count%)',
   remove: 'Verwijder %filter%',
+  reset: 'Herstellen',
   seventh_tradition: 'Zevende Traditie',
   share: 'Deel',
   time: 'Tijd',
   time_any: 'Elke Tijd',
+  time_multiple: 'Tijden (%count%)',
   title: {
     weekday: '%weekday%',
     time: '%time%',
@@ -87,6 +90,14 @@ export const nl: Translation = {
     C: 'Besloten vergaderingen zijn voor A.A. alleen voor leden, of voor degenen die een drankprobleem hebben en ‘het verlangen hebben om te stoppen met drinken’.',
     O: 'Er zijn open bijeenkomsten beschikbaar voor iedereen die geïnteresseerd is in het herstelprogramma van de Anonieme Alcoholisten van alcoholisme. Niet-alcoholisten kunnen als waarnemer open bijeenkomsten bijwonen.',
   },
+  type_groups: {
+    communities: 'Gemeenschappen',
+    features: 'Kenmerken',
+    format: 'Vorm',
+    languages: 'Taal',
+    other: 'Overig',
+  },
+  type_multiple: 'Types (%count%)',
   types: {
     ...getTypesForLanguage('nl'),
     active: 'Actief',
@@ -102,5 +113,6 @@ export const nl: Translation = {
     map: 'Kaart',
   },
   weekday_any: 'Elke Dag',
+  weekday_multiple: 'Dagen (%count%)',
   your_time: 'Uw Tijd',
 };

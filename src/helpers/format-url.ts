@@ -12,7 +12,10 @@ export function formatUrl(
   // region, time, type, and weekday
   settings.filters
     .filter(filter => typeof input[filter] !== 'undefined')
-    .filter(filter => input[filter]?.length)
+    // keep an empty value in the URL if it's overriding a default
+    .filter(
+      filter => input[filter]?.length || settings.defaults[filter]?.length
+    )
     .forEach(filter => {
       // @ts-expect-error TODO
       query[filter] = input[filter].join('/');
@@ -22,6 +25,9 @@ export function formatUrl(
   if (typeof input.distance !== 'undefined') {
     // @ts-expect-error TODO
     query.distance = input.distance.toString();
+  } else if ('distance' in input && settings.defaults.distance) {
+    // @ts-expect-error TODO
+    query.distance = '';
   }
 
   // meeting, mode, search, view

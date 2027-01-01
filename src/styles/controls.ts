@@ -22,7 +22,8 @@ export const controlsCss = css`
     }
   }
 
-  [role='group'] {
+  fieldset[role='group'],
+  & > [role='group'] {
     display: flex;
   }
 
@@ -39,9 +40,49 @@ export const controlsCss = css`
       right: auto;
     }
 
-    & > div:last-child > div > div {
+    & > div:nth-last-of-type(-n + 2) > div > div {
       right: 0 !important;
     }
+  }
+`;
+
+// one scrolling row on mobile, as wide as the table, so that a chip cut off at
+// the edge hints that there's more. the padding keeps focus rings visible
+export const activeFiltersCss = css`
+  display: flex;
+  gap: ${size.gutter / 2}px;
+  margin: -${size.gutter / 4}px -${size.gutter}px;
+  overflow-x: auto;
+  padding: ${size.gutter / 4}px ${size.gutter}px;
+
+  button {
+    ${buttonCss}
+    border-color: ${color.medium} !important;
+    flex-shrink: 0;
+    max-width: 100%;
+    width: auto;
+
+    span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    svg {
+      flex-shrink: 0;
+    }
+
+    // the darker text keeps enough contrast against the background
+    &.tsml-chip:not(:hover) {
+      background-color: ${color.light} !important;
+      color: var(--text) !important;
+    }
+  }
+
+  @media ${media.mdAndUp} {
+    flex-wrap: wrap;
+    margin: 0;
+    overflow-x: visible;
+    padding: 0;
   }
 `;
 

@@ -66,11 +66,14 @@ export const es: Translation = {
   provided_by: 'Este listado es proporcionado por:',
   region: 'Región',
   region_any: 'Todos lados',
+  region_multiple: 'Regiones (%count%)',
   remove: 'Quitar %filter%',
+  reset: 'Reiniciar',
   seventh_tradition: 'Séptima Tradición',
   share: 'Compartir',
   time: 'Hora',
   time_any: 'Cualquier momento',
+  time_multiple: 'Horas (%count%)',
   title: {
     weekday: '%weekday%',
     time: '%time%',
@@ -86,6 +89,14 @@ export const es: Translation = {
     C: 'Las reuniones cerradas son para A.A. solo para miembros, o para aquellos que tienen un problema con la bebida y "desean dejar de beber".',
     O: 'Las reuniones abiertas están disponibles para cualquier persona interesada en el programa de recuperación del alcoholismo de Alcohólicos Anónimos. Los no alcohólicos pueden asistir a reuniones abiertas como observadores.',
   },
+  type_groups: {
+    communities: 'Comunidades',
+    features: 'Características',
+    format: 'Formato',
+    languages: 'Idioma',
+    other: 'Otros',
+  },
+  type_multiple: 'Tipos (%count%)',
   types: {
     ...getTypesForLanguage('es'),
     active: 'Activo',
@@ -101,5 +112,6 @@ export const es: Translation = {
     map: 'Mapa',
   },
   weekday_any: 'Cualquier día',
+  weekday_multiple: 'Días (%count%)',
   your_time: 'Su hora',
 };

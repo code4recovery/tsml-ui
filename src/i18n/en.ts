@@ -66,11 +66,14 @@ export const en: Translation = {
   provided_by: 'This listing is provided by:',
   region: 'Region',
   region_any: 'Anywhere',
+  region_multiple: 'Regions (%count%)',
   remove: 'Remove %filter%',
+  reset: 'Reset',
   seventh_tradition: 'Seventh Tradition',
   share: 'Share',
   time: 'Time',
   time_any: 'Any Time',
+  time_multiple: 'Times (%count%)',
   title: {
     weekday: '%weekday%',
     time: '%time%',
@@ -86,6 +89,14 @@ export const en: Translation = {
     C: 'Closed meetings are for A.A. members only, or for those who have a drinking problem and “have a desire to stop drinking.”',
     O: 'Open meetings are available to anyone interested in Alcoholics Anonymous’ program of recovery from alcoholism. Nonalcoholics may attend open meetings as observers.',
   },
+  type_groups: {
+    communities: 'Communities',
+    features: 'Features',
+    format: 'Format',
+    languages: 'Language',
+    other: 'Other',
+  },
+  type_multiple: 'Types (%count%)',
   types: {
     ...getTypesForLanguage('en'),
     active: 'Active',
@@ -101,5 +112,6 @@ export const en: Translation = {
     map: 'Map',
   },
   weekday_any: 'Any Day',
+  weekday_multiple: 'Days (%count%)',
   your_time: 'Your Time',
 };

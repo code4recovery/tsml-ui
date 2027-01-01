@@ -67,11 +67,14 @@ export const sk: Translation = {
   provided_by: 'Tento zoznam poskytuje:',
   region: 'Kraj',
   region_any: 'Kdekoľvek',
+  region_multiple: 'Kraje (%count%)',
   remove: 'Zmazať %filter%',
+  reset: 'Obnoviť',
   seventh_tradition: 'Siedma tradícia',
   share: 'Zdieľať',
   time: 'Čas',
   time_any: 'Kedykoľvek',
+  time_multiple: 'Časy (%count%)',
   title: {
     weekday: '%weekday%',
     time: '%time%',
@@ -87,6 +90,14 @@ export const sk: Translation = {
     C: 'Uzavreté stretnutia sú pre členov A.A. alebo pre tých, ktorí majú problém s pitím a „chcú prestať piť“.',
     O: 'Otvorené stretnutia sú k dispozícii každému, kto sa zaujíma o program zotavovania sa z alkoholizmu Anonymných alkoholikov. Nealkoholici sa môžu zúčastniť otvorených stretnutí ako pozorovatelia.',
   },
+  type_groups: {
+    communities: 'Komunity',
+    features: 'Vlastnosti',
+    format: 'Formát',
+    languages: 'Jazyk',
+    other: 'Ostatné',
+  },
+  type_multiple: 'Typy (%count%)',
   types: {
     ...getTypesForLanguage('sk'),
     active: 'Aktívne',
@@ -102,5 +113,6 @@ export const sk: Translation = {
     map: 'Mapa',
   },
   weekday_any: 'Ktorýkoľvek deň',
+  weekday_multiple: 'Dni (%count%)',
   your_time: 'Váš čas',
 };

@@ -71,11 +71,14 @@ export const lv: Translation = {
   provided_by: 'Sarakstu nodrošina:',
   region: 'Reģions',
   region_any: 'Visur',
+  region_multiple: 'Reģioni (%count%)',
   remove: 'Noņemt %filter%',
+  reset: 'Atiestatīt',
   seventh_tradition: 'Septītā tradīcija',
   share: 'Kopīgot',
   time: 'Laiks',
   time_any: 'Jebkurā laikā',
+  time_multiple: 'Laiki (%count%)',
   title: {
     weekday: '%weekday%',
     time: '%time%',
@@ -91,6 +94,14 @@ export const lv: Translation = {
     C: 'Slēgtās sapulces ir paredzētas tikai AA biedriem vai cilvēkiem, kuriem ir problēmas ar dzeršanu un kuri vēlas pārtraukt dzert.',
     O: 'Atklātās sapulces ir pieejamas ikvienam, kuru interesē Anonīmo alkoholiķu atveseļošanās programma. Cilvēki, kuri nav alkoholiķi, var apmeklēt atklātās sapulces kā novērotāji.',
   },
+  type_groups: {
+    communities: 'Kopienas',
+    features: 'Iespējas',
+    format: 'Formāts',
+    languages: 'Valoda',
+    other: 'Citi',
+  },
+  type_multiple: 'Veidi (%count%)',
   types: {
     ...getTypesForLanguage('lv'),
     active: 'Aktīva',
@@ -106,5 +117,6 @@ export const lv: Translation = {
     map: 'Karte',
   },
   weekday_any: 'Jebkura diena',
+  weekday_multiple: 'Dienas (%count%)',
   your_time: 'Jūsu laiks',
 };

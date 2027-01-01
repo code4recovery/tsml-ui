@@ -5,6 +5,7 @@ export * from './MetaType';
 export * from './Translation';
 
 export type Index = {
+  group?: string; // only for types
   key: string;
   name: string;
   slugs: string[];

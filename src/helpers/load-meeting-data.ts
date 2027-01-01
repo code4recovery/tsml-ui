@@ -7,6 +7,7 @@ import { formatSearch } from './format-search';
 import { formatSlug } from './format-slug';
 import { states } from './states';
 import { streamlineRegionsIndex } from './streamline-regions-index';
+import { getTypeGroup, resolveTypeGroups } from './type-groups';
 
 import { type Data } from '../hooks';
 
@@ -37,6 +38,8 @@ export function loadMeetingData(
     weekday: [],
     distance: [],
   };
+
+  const typeGroups = resolveTypeGroups(settings.type_groups);
 
   const latitudes: number[] = [];
   const longitudes: number[] = [];
@@ -402,6 +405,7 @@ export function loadMeetingData(
         const typeIndex = indexes.type.findIndex(({ key }) => key === typeSlug);
         if (typeIndex === -1) {
           indexes.type.push({
+            group: getTypeGroup(type, typeGroups),
             key: typeSlug,
             name: strings.types[type as keyof typeof strings.types],
             slugs: [slug],
@@ -568,7 +572,9 @@ export function loadMeetingData(
   };
 
   // Metatypes that should always be visible regardless of active status
-  const specialMetaTypes = ['active', 'inactive', 'online', 'in-person'];
+  const specialMetaTypes = ['active', 'inactive', 'online', 'in-person'].map(
+    type => formatSlug(strings.types[type])
+  );
 
   // Filter out inactive-only options from all indexes except special metatypes
   indexes.region = filterInactiveOnlyOptions(indexes.region);
@@ -601,7 +607,9 @@ export function loadMeetingData(
   // remove active type if no inactive meetings
   if (!capabilities.inactive) {
     // ...from the indexes
-    indexes.type = indexes.type.filter(type => type.key !== 'active');
+    indexes.type = indexes.type.filter(
+      type => type.key !== formatSlug(strings.types.active)
+    );
 
     // ...from each meeting
     slugs.forEach(slug => {

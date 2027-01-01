@@ -66,11 +66,14 @@ export const sv: Translation = {
   provided_by: 'Denna lista tillhandahålls av:',
   region: 'Region',
   region_any: 'Överallt',
+  region_multiple: 'Regioner (%count%)',
   remove: 'Ta bort %filter%',
+  reset: 'Återställ',
   seventh_tradition: 'Sjunde Traditionen',
   share: 'Dela',
   time: 'Tid',
   time_any: 'Alla tider',
+  time_multiple: 'Tider (%count%)',
   title: {
     weekday: '%weekday%',
     time: '%time%',
@@ -86,6 +89,14 @@ export const sv: Translation = {
     C: 'Slutna möten är endast för A.A. medlemmar, eller för de som har ett problem med alkohol och en “önskan att sluta dricka.“',
     O: 'Öppna möten är tillgängliga för alla som är intresserade av Anonyma Alkoholisters program för tillfrisknande från alkoholism. Icke-alkoholister får delta på öppna möten.',
   },
+  type_groups: {
+    communities: 'Gemenskaper',
+    features: 'Egenskaper',
+    format: 'Format',
+    languages: 'Språk',
+    other: 'Övrigt',
+  },
+  type_multiple: 'Typer (%count%)',
   types: {
     ...getTypesForLanguage('sv'),
     active: 'Aktivt',
@@ -101,5 +112,6 @@ export const sv: Translation = {
     map: 'Karta',
   },
   weekday_any: 'Alla Dagar',
+  weekday_multiple: 'Dagar (%count%)',
   your_time: 'Din Tid',
 };

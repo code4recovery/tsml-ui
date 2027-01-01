@@ -66,11 +66,14 @@ export const th: Translation = {
   provided_by: 'รายการนี้จัดทำโดย:',
   region: 'ภูมิภาค',
   region_any: 'ทุกพื้นที่',
+  region_multiple: 'ภูมิภาค (%count%)',
   remove: 'ลบ %filter%',
+  reset: 'รีเซ็ต',
   seventh_tradition: 'ธรรมเนียมที่เจ็ด',
   share: 'การแบ่งปันกัน',
   time: 'เวลา',
   time_any: 'ทุกเวลา',
+  time_multiple: 'เวลา (%count%)',
   title: {
     weekday: '%weekday%',
     time: '%time%',
@@ -86,6 +89,14 @@ export const th: Translation = {
     C: 'การประชุมแบบปิดสำหรับสมาชิกเอเอและผู้ที่มีความปรารถนาที่จะหยุดดื่มเท่านั้น”',
     O: 'การประชุมแบบเปิดเปิดให้ผู้ที่สนใจในโปรแกรมฟื้นฟูจากโรคพิษสุราเรื้อรังของ Alcoholics Anonymous เข้าร่วมได้ ผู้ที่ไม่ได้เป็นผู้ติดสุราอาจเข้าร่วมในฐานะผู้สังเกตการณ์',
   },
+  type_groups: {
+    communities: 'ชุมชน',
+    features: 'คุณสมบัติ',
+    format: 'รูปแบบ',
+    languages: 'ภาษา',
+    other: 'อื่นๆ',
+  },
+  type_multiple: 'ประเภท (%count%)',
   types: {
     ...getTypesForLanguage('th'),
     active: 'เปิดใช้งาน',
@@ -101,5 +112,6 @@ export const th: Translation = {
     map: 'แผนที่',
   },
   weekday_any: 'ทุกวัน',
+  weekday_multiple: 'วัน (%count%)',
   your_time: 'เวลาของคุณ',
 };

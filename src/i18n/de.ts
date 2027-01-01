@@ -67,11 +67,14 @@ export const de: Translation = {
   provided_by: 'Dieser Eintrag wird bereitgestellt von:',
   region: 'Region',
   region_any: 'Überall',
+  region_multiple: 'Regionen (%count%)',
   remove: '%filter% entfernen',
+  reset: 'Zurücksetzen',
   seventh_tradition: 'Siebte Tradition',
   share: 'Teilen',
   time: 'Uhrzeit',
   time_any: 'Jede Uhrzeit',
+  time_multiple: 'Uhrzeiten (%count%)',
   title: {
     weekday: '%weekday%',
     time: '%time%',
@@ -87,6 +90,14 @@ export const de: Translation = {
     C: 'Geschlossene Meetings sind nur für AA-Mitglieder gedacht, oder für Menschen, die ein Alkoholproblem haben und „den Wunsch haben, mit dem Trinken aufzuhören“.',
     O: 'Offene Meetings stehen allen offen, die sich für das Genesungsprogramm der Anonymen Alkoholiker interessieren. Nichtalkoholiker können als Beobachter an offenen Meetings teilnehmen.',
   },
+  type_groups: {
+    communities: 'Gemeinschaften',
+    features: 'Merkmale',
+    format: 'Format',
+    languages: 'Sprache',
+    other: 'Sonstiges',
+  },
+  type_multiple: 'Typen (%count%)',
   types: {
     ...getTypesForLanguage('de'),
     active: 'Aktiv',
@@ -102,5 +113,6 @@ export const de: Translation = {
     map: 'Karte',
   },
   weekday_any: 'Jeder Tag',
+  weekday_multiple: 'Tage (%count%)',
   your_time: 'Deine Zeit',
 };

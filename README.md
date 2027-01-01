@@ -82,6 +82,43 @@ var tsml_react_config = {
 
 A.A. groups that wish to participate in the Meeting Guide app should be careful not to repurpose types already in use. A full list of A.A. meeting types can be found in the [Meeting Guide format spec](https://github.com/code4recovery/spec).
 
+### Group meeting types
+
+By default, the types dropdown is a single list. A.A. sites can group types the way the Meeting Guide app does:
+
+```js
+var tsml_react_config = {
+  type_groups: 'aa',
+};
+```
+
+Use `extends` to add custom types to the A.A. groups, or to move a type to a different group:
+
+```js
+var tsml_react_config = {
+  type_groups: {
+    extends: 'aa',
+    format: ['BEACH'],
+    languages: ['ASL'],
+  },
+};
+```
+
+Leave out `extends` to define your own groups. This is best for other programs, because some use the same type codes with different meanings:
+
+```js
+var tsml_react_config = {
+  type_groups: {
+    communities: ['M', 'W', 'Y'],
+    'Meeting Format': ['BE', 'SP', 'ST'],
+  },
+};
+```
+
+In-person / Online are always at the top. Groups appear in the order listed, and types that aren't in one go under "Other." The names `communities`, `features`, `format`, and `languages` are translated, and can be changed with `strings.type_groups`.
+
+When several types are selected, meetings must match all of them. With groups, meetings can match any of the selected types in the same group, such as English or Spanish. In-person / Online, `features`, and "Other" still require all of them. Only one of Open or Closed can be selected at a time.
+
 ### Override type descriptions
 
 A.A. meeting type descriptions are automatically applied to Open and Closed types. These can be unset or overwritten as needed.

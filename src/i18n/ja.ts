@@ -66,11 +66,14 @@ export const ja: Translation = {
   provided_by: 'このリストは以下によって提供されています:',
   region: '区域',
   region_any: '区域指定無し',
+  region_multiple: '区域 (%count%)',
   remove: '%filter% を削除',
+  reset: 'リセット',
   seventh_tradition: '伝統 7',
   share: '共有',
   time: '時間',
   time_any: '時間指定無し',
+  time_multiple: '時間 (%count%)',
   title: {
     weekday: '%weekday%',
     time: '%time%',
@@ -86,6 +89,14 @@ export const ja: Translation = {
     C: 'クローズド・ミーティングはＡＡメンバー、もしくはお酒に問題がある、お酒をやめたいと願っている方が参加できます。',
     O: 'オープン・ミーティングはアルコホーリクス・アノニマスに興味のある方ならどなたでもご参加いただけます。アルコール依存症でない方はオブザーバーとしてのみのミーティング参加になる可能性があります。',
   },
+  type_groups: {
+    communities: 'コミュニティ',
+    features: '特徴',
+    format: '形式',
+    languages: '言語',
+    other: 'その他',
+  },
+  type_multiple: '種類 (%count%)',
   types: {
     ...getTypesForLanguage('ja'),
     active: 'アクティブ',
@@ -101,5 +112,6 @@ export const ja: Translation = {
     map: '地図',
   },
   weekday_any: '曜日指定無し',
+  weekday_multiple: '曜日 (%count%)',
   your_time: 'あなたの時間',
 };
