@@ -1,10 +1,20 @@
 /// <reference types="vitest/config" />
 
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import cssInjectedByJsPlugin from 'vite-plugin-css-injected-by-js';
 
+// built first by vite.map.config.ts
+const appMapVersion = createHash('sha256')
+  .update(readFileSync('public/app-map.js'))
+  .digest('hex')
+  .slice(0, 8);
+
 export default defineConfig({
+  define: { __APP_MAP_VERSION__: JSON.stringify(appMapVersion) },
   plugins: [
     react({
       jsxImportSource: '@emotion/react',

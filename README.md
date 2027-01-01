@@ -206,7 +206,16 @@ var tsml_react_config = {
 
 ### Change the map style
 
-Open Street Maps can be styled by picking a different tile layer URL and attribution and adding them to the `tsml_react_config` object. There are several free and paid tile layers [listed here](https://leaflet-extras.github.io/leaflet-providers/preview/).
+By default, maps are drawn in the browser with [MapLibre](https://maplibre.org/) using data from [OpenFreeMap](https://openfreemap.org/), and follow the visitor's light or dark color scheme. MapLibre is in a separate file, `app-map.js`, which is only downloaded when a map is shown. If you host `app.js` yourself, host `app-map.js` in the same folder. If the vector map can't be shown for any reason, TSML UI uses OpenStreetMap's standard tiles instead.
+
+If your site has a Content Security Policy, allow these:
+
+- `script-src`: the origin you load `app.js` from
+- `worker-src`: `blob:`
+- `connect-src`: `https://tiles.openfreemap.org`
+- `img-src`: `https://tile.openstreetmap.org` (for the fallback)
+
+To use image tiles instead, set `tiles`. Maps can be styled by picking a different tile layer URL and attribution and adding them to the `tsml_react_config` object. There are several free and paid tile layers [listed here](https://leaflet-extras.github.io/leaflet-providers/preview/).
 
 ```js
 var tsml_react_config = {

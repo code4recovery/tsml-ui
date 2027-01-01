@@ -15,6 +15,7 @@ export * from './format-viewbox';
 export * from './get-distance';
 export * from './get-index-by-key';
 export * from './load-meeting-data';
+export * from './load-vector-map';
 export * from './location-autocomplete';
 export * from './streamline-regions-index';
 export * from './translate-google-sheet';

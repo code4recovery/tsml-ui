@@ -125,7 +125,8 @@ export const defaults: TSMLReactConfig = {
 const SettingsContext = createContext<{
   settings: TSMLReactConfig;
   strings: Translation;
-}>({ settings: defaults, strings: en });
+  vectorMap: boolean;
+}>({ settings: defaults, strings: en, vectorMap: false });
 
 export const useSettings = () => useContext(SettingsContext);
 
@@ -193,7 +194,11 @@ export const SettingsProvider = ({
     // set Luxon's locale for time formatting
     Settings.defaultLocale = settings.language;
 
-    return { settings, strings };
+    // sites that choose their own tiles keep them
+    const vectorMap =
+      !userSettings?.map?.tiles && !userSettings?.map?.tiles_dark;
+
+    return { settings, strings, vectorMap };
   }, [locationiq, userSettings]);
 
   return (

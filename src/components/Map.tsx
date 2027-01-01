@@ -17,11 +17,18 @@ import { mapCss, mapPopupMeetingsCss } from '../styles';
 import type { MapLocation } from '../types';
 import Button from './Button';
 import Link from './Link';
+import VectorLayer, { supportsVectorMap } from './VectorLayer';
+
+// don't make visitors wait for the vector map again after it has failed
+let vectorFailed = false;
 
 export default function Map() {
   const { error } = useError();
   const [locations, setLocations] = useState<MapLocation[]>([]);
-  const { settings } = useSettings();
+  const { settings, vectorMap } = useSettings();
+  const [vector, setVector] = useState(
+    () => vectorMap && !vectorFailed && supportsVectorMap()
+  );
   const [darkMode, setDarkMode] = useState(
     window.matchMedia('(prefers-color-scheme: dark)').matches
   );
@@ -86,14 +93,25 @@ export default function Map() {
     <div aria-hidden={true} css={mapCss}>
       {!!locations.length && (
         <MapContainer
+          maxZoom={vectorMap ? 18 : undefined} // raster tiles set their own
           style={{ height: '100%', width: '100%', position: 'absolute' }}
           zoomControl={!('ontouchstart' in window || !!window.TouchEvent)}
         >
-          <TileLayer
-            {...(settings.map.tiles_dark && darkMode
-              ? settings.map.tiles_dark
-              : settings.map.tiles)}
-          />
+          {vector ? (
+            <VectorLayer
+              dark={darkMode}
+              onFail={() => {
+                vectorFailed = true;
+                setVector(false);
+              }}
+            />
+          ) : (
+            <TileLayer
+              {...(settings.map.tiles_dark && darkMode
+                ? settings.map.tiles_dark
+                : settings.map.tiles)}
+            />
+          )}
           <Markers locations={locations} />
           {latitude && longitude && input.mode === 'location' && (
             <Marker

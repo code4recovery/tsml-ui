@@ -18,6 +18,16 @@ export const mapCss = css`
     background-color: ${color.medium};
   }
 
+  // the only parts of MapLibre's stylesheet needed for a map without controls
+  .leaflet-gl-layer {
+    overflow: hidden;
+    canvas {
+      left: 0;
+      position: absolute;
+      top: 0;
+    }
+  }
+
   .leaflet-top {
     z-index: 750;
     .leaflet-control-zoom {
