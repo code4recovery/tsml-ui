@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { MapContainer, Marker, Popup, TileLayer, useMap } from 'react-leaflet';
+import { MapContainer, Marker, Popup, useMap } from 'react-leaflet';
 
 import { formatDirectionsUrl } from '../helpers';
 import {
@@ -17,18 +17,12 @@ import { mapCss, mapPopupMeetingsCss } from '../styles';
 import type { MapLocation } from '../types';
 import Button from './Button';
 import Link from './Link';
-import VectorLayer, { supportsVectorMap } from './VectorLayer';
-
-// don't make visitors wait for the vector map again after it has failed
-let vectorFailed = false;
+import VectorLayer from './VectorLayer';
 
 export default function Map() {
   const { error } = useError();
   const [locations, setLocations] = useState<MapLocation[]>([]);
-  const { settings, vectorMap } = useSettings();
-  const [vector, setVector] = useState(
-    () => vectorMap && !vectorFailed && supportsVectorMap()
-  );
+  const { settings } = useSettings();
   const [darkMode, setDarkMode] = useState(
     window.matchMedia('(prefers-color-scheme: dark)').matches
   );
@@ -93,25 +87,11 @@ export default function Map() {
     <div aria-hidden={true} css={mapCss}>
       {!!locations.length && (
         <MapContainer
-          maxZoom={vectorMap ? 18 : undefined} // raster tiles set their own
+          maxZoom={18}
           style={{ height: '100%', width: '100%', position: 'absolute' }}
           zoomControl={!('ontouchstart' in window || !!window.TouchEvent)}
         >
-          {vector ? (
-            <VectorLayer
-              dark={darkMode}
-              onFail={() => {
-                vectorFailed = true;
-                setVector(false);
-              }}
-            />
-          ) : (
-            <TileLayer
-              {...(settings.map.tiles_dark && darkMode
-                ? settings.map.tiles_dark
-                : settings.map.tiles)}
-            />
-          )}
+          <VectorLayer dark={darkMode} />
           <Markers locations={locations} />
           {latitude && longitude && input.mode === 'location' && (
             <Marker

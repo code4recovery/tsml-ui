@@ -41,14 +41,6 @@ interface TSMLReactConfig {
       geolocation: MapMarker;
       location: MapMarker;
     };
-    tiles: {
-      attribution: string;
-      url: string;
-    };
-    tiles_dark?: {
-      attribution: string;
-      url: string;
-    };
   };
   modes: Array<Mode>;
   now_offset: number;

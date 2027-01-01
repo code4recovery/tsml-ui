@@ -57,11 +57,6 @@ const STYLE = {
 };
 const WATER = { dark: [22, 51, 74], light: [169, 216, 242] };
 
-const PIXEL = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
-  'base64'
-);
-
 let cdn: Server;
 let site: Server;
 let html: string;
@@ -100,20 +95,16 @@ test.afterAll(() => {
   site.close();
 });
 
-async function open(page: Page, config: object = {}, policy?: string) {
+async function open(page: Page, policy?: string) {
   csp = policy;
   html = `<!doctype html><title>Meetings</title>
     <div id="tsml-ui" data-src="http://tsml.e2e.test/meetings.json"></div>
-    <script nonce="test">var tsml_react_config = ${JSON.stringify(config)};</script>
     <script async src="${origin(cdn)}/app.js?ver=1"></script>`;
 
   const requests: string[] = [];
   page.on('request', request => requests.push(request.url()));
   await page.route('http://tsml.e2e.test/**', route =>
     route.fulfill({ json: MEETINGS })
-  );
-  await page.route(/tile\.openstreetmap\.org|tiles\.example\.com/, route =>
-    route.fulfill({ body: PIXEL, contentType: 'image/png' })
   );
   await page.goto(`${origin(site)}/#/?view=map`);
   await expect(page.locator('.tsml-ui-marker')).toHaveCount(2);
@@ -138,12 +129,28 @@ async function mapColor(page: Page) {
   }, image.toString('base64'));
 }
 
-const usesRaster = async (page: Page, host = 'tile.openstreetmap.org') => {
-  await expect(
-    page.locator(`.leaflet-tile[src*="${host}"]`).first()
-  ).toBeAttached();
-  await expect(page.locator('.leaflet-gl-layer')).toHaveCount(0);
-};
+/** Without a map background, visitors can still move around and open pins. */
+async function pinsWork(page: Page) {
+  const errors: Error[] = [];
+  page.on('pageerror', error => errors.push(error));
+  // up and right, so the pin by the bottom left edge stays in view
+  const box = (await page.locator('.leaflet-container').boundingBox())!;
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 20, y - 20, { steps: 4 });
+  await page.waitForTimeout(200); // or the map keeps gliding
+  await page.mouse.up();
+  await page.locator('.tsml-ui-marker').first().click();
+  await expect(page.locator('.leaflet-popup')).toBeVisible();
+  expect(errors).toEqual([]);
+}
+
+/** Waits for the console message about the map not loading. */
+const mapError = (page: Page) =>
+  page.waitForEvent('console', message =>
+    message.text().includes('TSML UI map')
+  );
 
 test.describe('vector map', () => {
   test.beforeEach(async ({ page }) => {
@@ -161,8 +168,7 @@ test.describe('vector map', () => {
       await mockStyle(page);
       const requests = await open(
         page,
-        {},
-        `script-src 'nonce-test' ${origin(cdn)}; worker-src blob:; connect-src http://tsml.e2e.test https://tiles.openfreemap.org`
+        `script-src ${origin(cdn)}; worker-src blob:; connect-src http://tsml.e2e.test https://tiles.openfreemap.org`
       );
       await expect.poll(() => mapColor(page)).toEqual(WATER[colorScheme]);
 
@@ -170,7 +176,6 @@ test.describe('vector map', () => {
       await expect(credits).toContainText('OpenStreetMap');
       await expect(credits).toContainText('OpenMapTiles');
       expect(requests.filter(url => url.includes('/app-map.js'))).toHaveLength(1);
-      expect(requests.join()).not.toContain('tile.openstreetmap.org');
     });
   }
 
@@ -184,62 +189,42 @@ test.describe('vector map', () => {
     await expect(page.locator('.leaflet-gl-layer')).toHaveCount(1);
   });
 
-  test('falls back to raster tiles if the style fails', async ({ page }) => {
+  test('keeps pins working if the style fails', async ({ page }) => {
     await page.route('https://tiles.openfreemap.org/**', route =>
       route.fulfill({ status: 500 })
     );
-    await open(page);
-    await usesRaster(page);
+    await Promise.all([mapError(page), open(page)]);
+    await pinsWork(page);
   });
 
-  test('falls back to raster tiles if the worker is blocked', async ({
-    page,
-  }) => {
+  test('keeps pins working if the worker is blocked', async ({ page }) => {
     await mockStyle(page);
-    await open(page, {}, `worker-src 'self'`);
-    await usesRaster(page);
+    await Promise.all([mapError(page), open(page, `worker-src 'self'`)]);
+    await pinsWork(page);
   });
 });
 
-test.describe('raster map', () => {
-  test('is used if app-map.js is missing', async ({ page }) => {
-    await page.route('**/app-map.js*', route => route.fulfill({ status: 404 }));
-    await open(page);
-    await usesRaster(page);
-  });
+test('keeps pins working if app-map.js is missing', async ({ page }) => {
+  await page.route('**/app-map.js*', route => route.fulfill({ status: 404 }));
+  await Promise.all([mapError(page), open(page)]);
+  await pinsWork(page);
+});
 
-  test('is used without WebGL', async ({ page }) => {
-    await page.addInitScript(() => {
-      HTMLCanvasElement.prototype.getContext = () => null;
-    });
-    const requests = await open(page);
-    await usesRaster(page);
-    expect(requests.join()).not.toContain('app-map.js');
+test('keeps pins working without WebGL', async ({ page }) => {
+  await page.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = () => null;
   });
+  await mockStyle(page);
+  await Promise.all([mapError(page), open(page)]);
+  await pinsWork(page);
+});
 
-  for (const key of ['tiles', 'tiles_dark']) {
-    test(`is used by sites that set map.${key}`, async ({ page }) => {
-      await page.emulateMedia({ colorScheme: 'dark' });
-      const requests = await open(page, {
-        map: {
-          [key]: {
-            attribution: 'Example',
-            url: 'https://tiles.example.com/{z}/{x}/{y}.png',
-          },
-        },
-      });
-      await usesRaster(page, 'tiles.example.com');
-      expect(requests.join()).not.toContain('app-map.js');
-    });
-  }
-
-  test('is not loaded until the map is shown', async ({ page }) => {
-    await mockStyle(page);
-    const requests = await open(page);
-    await page.goto('about:blank');
-    requests.length = 0;
-    await page.goto(`${origin(site)}/`);
-    await expect(page.locator('td.tsml-name').first()).toBeVisible();
-    expect(requests.join()).not.toContain('app-map.js');
-  });
+test('does not load MapLibre until a map is shown', async ({ page }) => {
+  await mockStyle(page);
+  const requests = await open(page);
+  await page.goto('about:blank');
+  requests.length = 0;
+  await page.goto(`${origin(site)}/`);
+  await expect(page.locator('td.tsml-name').first()).toBeVisible();
+  expect(requests.join()).not.toContain('app-map.js');
 });

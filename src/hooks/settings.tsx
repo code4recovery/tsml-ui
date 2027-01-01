@@ -83,10 +83,6 @@ export const defaults: TSMLReactConfig = {
         width: 26,
       },
     },
-    tiles: {
-      attribution: `&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors`,
-      url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-    },
   },
   modes: ['search', 'location', 'me'],
   now_offset: -10, // "now" includes meetings that started in the last 10 minutes
@@ -125,8 +121,7 @@ export const defaults: TSMLReactConfig = {
 const SettingsContext = createContext<{
   settings: TSMLReactConfig;
   strings: Translation;
-  vectorMap: boolean;
-}>({ settings: defaults, strings: en, vectorMap: false });
+}>({ settings: defaults, strings: en });
 
 export const useSettings = () => useContext(SettingsContext);
 
@@ -194,11 +189,7 @@ export const SettingsProvider = ({
     // set Luxon's locale for time formatting
     Settings.defaultLocale = settings.language;
 
-    // sites that choose their own tiles keep them
-    const vectorMap =
-      !userSettings?.map?.tiles && !userSettings?.map?.tiles_dark;
-
-    return { settings, strings, vectorMap };
+    return { settings, strings };
   }, [locationiq, userSettings]);
 
   return (
