@@ -25,6 +25,12 @@ jobs:
         run: npm run test-coverage
       - name: build 🏗️
         run: npm run build
+      - name: check committed bundle is current 📦
+        run: |
+          if ! git diff --quiet -- public/app.js; then
+            echo "::error file=public/app.js::public/app.js is out of date. Run 'npm ci' and 'npm run build', then commit public/app.js."
+            exit 1
+          fi
       - name: Coveralls
         uses: coverallsapp/github-action@v2
         with:
