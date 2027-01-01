@@ -5,14 +5,14 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "lint": "prettier --check vite.config.ts vite.map.config.ts src/ && eslint vite.config.ts vite.map.config.ts src/",
-    "format": "prettier --write vite.config.ts vite.map.config.ts src/",
+    "lint": "prettier --check vite.config.ts src/ && eslint vite.config.ts src/",
+    "format": "prettier --write vite.config.ts src/",
     "test": "vitest run",
     "test-watch": "vitest",
     "test-coverage": "vitest run --coverage",
     "dev": "vite",
     "start": "vite",
-    "build": "vite build --config vite.map.config.ts && vite build",
+    "build": "vite build",
     "preview": "vite preview",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui"

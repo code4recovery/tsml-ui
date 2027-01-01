@@ -206,7 +206,7 @@ var tsml_react_config = {
 
 ### Maps
 
-Maps are drawn in the browser with [MapLibre](https://maplibre.org/) using data from [OpenFreeMap](https://openfreemap.org/), and follow the visitor's light or dark color scheme. MapLibre is in a separate file, `app-map.js`, which is only downloaded when a map is shown. If you host `app.js` yourself, host `app-map.js` in the same folder.
+Maps are drawn in the browser with [MapLibre](https://maplibre.org/) using data from [OpenFreeMap](https://openfreemap.org/), and follow the visitor's light or dark color scheme.
 
 If your site has a Content Security Policy, allow these, or pins will appear on a blank background:
 

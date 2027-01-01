@@ -1,7 +1,4 @@
 /// <reference types="vite/client" />
-/**
- * Entry point of public/app-map.js. Keep this out of app.js: it contains MapLibre.
- */
 import { maplibreGL } from '@maplibre/maplibre-gl-leaflet';
 import { setWorkerUrl, type StyleSpecification } from 'maplibre-gl';
 import workerSource from 'maplibre-gl/dist/maplibre-gl-worker.mjs?raw';
@@ -39,10 +36,7 @@ const DARK = {
   water: '#16334a',
 };
 
-// a worker has to come from the page's origin, and app-map.js usually doesn't
-setWorkerUrl(
-  URL.createObjectURL(new Blob([workerSource], { type: 'text/javascript' }))
-);
+let workerUrl: string | undefined;
 
 /** Recoloring from code4recovery/meeting-map, so the two projects' maps match. */
 function recolor(
@@ -81,7 +75,7 @@ function recolor(
 }
 
 /** A quieter basemap: no shops or restaurants competing with the meeting pins. */
-export async function loadStyle(dark: boolean, signal: AbortSignal) {
+async function loadStyle(dark: boolean, signal: AbortSignal) {
   const response = await fetch(STYLE_URL, { signal });
   if (!response.ok) {
     throw new Error(`map style failed (${response.status})`);
@@ -98,6 +92,14 @@ export async function loadStyle(dark: boolean, signal: AbortSignal) {
 }
 
 export async function createLayer(dark: boolean, signal: AbortSignal) {
+  // a worker has to come from the page's origin, and app.js usually doesn't
+  if (!workerUrl) {
+    workerUrl = URL.createObjectURL(
+      new Blob([workerSource], { type: 'text/javascript' })
+    );
+    setWorkerUrl(workerUrl);
+  }
+
   return maplibreGL({
     attributionControl: { customAttribution: ATTRIBUTION }, // shown by Leaflet
     style: await loadStyle(dark, signal),

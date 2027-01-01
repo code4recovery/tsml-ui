@@ -4,8 +4,8 @@ import type { AddressInfo } from 'node:net';
 
 import { expect, test, type Page } from '@playwright/test';
 
-// These run the built files in public/, from a different origin than the page
-// and without CORS headers, which is how most sites load them.
+// These run the built public/app.js from a different origin than the page
+// and without CORS headers or a charset, as some sites do.
 
 const MEETINGS = [
   {
@@ -70,19 +70,19 @@ const listen = (server: Server) =>
 test.beforeAll(async () => {
   cdn = createServer(async ({ url = '' }, response) => {
     const { pathname } = new URL(url, 'http://localhost');
-    if (!['/app.js', '/app-map.js'].includes(pathname)) {
+    if (pathname !== '/app.js') {
       response.writeHead(404).end();
       return;
     }
     const body = await readFile(`public${pathname}`);
     response
-      .writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8' })
+      .writeHead(200, { 'Content-Type': 'text/javascript' })
       .end(body);
   });
   site = createServer((_request, response) => {
     response
       .writeHead(200, {
-        'Content-Type': 'text/html; charset=utf-8',
+        'Content-Type': 'text/html',
         ...(csp && { 'Content-Security-Policy': csp }),
       })
       .end(html);
@@ -101,14 +101,11 @@ async function open(page: Page, policy?: string) {
     <div id="tsml-ui" data-src="http://tsml.e2e.test/meetings.json"></div>
     <script async src="${origin(cdn)}/app.js?ver=1"></script>`;
 
-  const requests: string[] = [];
-  page.on('request', request => requests.push(request.url()));
   await page.route('http://tsml.e2e.test/**', route =>
     route.fulfill({ json: MEETINGS })
   );
   await page.goto(`${origin(site)}/#/?view=map`);
   await expect(page.locator('.tsml-ui-marker')).toHaveCount(2);
-  return requests;
 }
 
 const mockStyle = (page: Page) =>
@@ -166,7 +163,7 @@ test.describe('vector map', () => {
     }) => {
       await page.emulateMedia({ colorScheme });
       await mockStyle(page);
-      const requests = await open(
+      await open(
         page,
         `script-src ${origin(cdn)}; worker-src blob:; connect-src http://tsml.e2e.test https://tiles.openfreemap.org`
       );
@@ -175,7 +172,6 @@ test.describe('vector map', () => {
       const credits = page.locator('.leaflet-control-attribution');
       await expect(credits).toContainText('OpenStreetMap');
       await expect(credits).toContainText('OpenMapTiles');
-      expect(requests.filter(url => url.includes('/app-map.js'))).toHaveLength(1);
     });
   }
 
@@ -204,12 +200,6 @@ test.describe('vector map', () => {
   });
 });
 
-test('keeps pins working if app-map.js is missing', async ({ page }) => {
-  await page.route('**/app-map.js*', route => route.fulfill({ status: 404 }));
-  await Promise.all([mapError(page), open(page)]);
-  await pinsWork(page);
-});
-
 test('keeps pins working without WebGL', async ({ page }) => {
   await page.addInitScript(() => {
     HTMLCanvasElement.prototype.getContext = () => null;
@@ -217,14 +207,4 @@ test('keeps pins working without WebGL', async ({ page }) => {
   await mockStyle(page);
   await Promise.all([mapError(page), open(page)]);
   await pinsWork(page);
-});
-
-test('does not load MapLibre until a map is shown', async ({ page }) => {
-  await mockStyle(page);
-  const requests = await open(page);
-  await page.goto('about:blank');
-  requests.length = 0;
-  await page.goto(`${origin(site)}/`);
-  await expect(page.locator('td.tsml-name').first()).toBeVisible();
-  expect(requests.join()).not.toContain('app-map.js');
 });

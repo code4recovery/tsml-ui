@@ -3,6 +3,10 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import Map from '../../../src/components/Map';
 
+vi.mock('../../../src/components/VectorLayer', () => ({
+  default: () => <div data-testid="vector-layer" />,
+}));
+
 // Mock react-leaflet
 vi.mock('react-leaflet', () => ({
   MapContainer: ({ children }: { children: React.ReactNode }) => (

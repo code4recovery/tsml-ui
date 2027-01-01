@@ -4,7 +4,7 @@ import type { MaplibreGL } from '@maplibre/maplibre-gl-leaflet';
 import type { ErrorEvent } from 'maplibre-gl';
 import { useMap } from 'react-leaflet';
 
-import { loadVectorMap } from '../helpers';
+import { createLayer } from '../helpers/vector-map';
 
 /** Map background from OpenFreeMap. If it can't be shown, the pins still work. */
 export default function VectorLayer({ dark }: { dark: boolean }) {
@@ -18,8 +18,7 @@ export default function VectorLayer({ dark }: { dark: boolean }) {
       if (!abort.signal.aborted) console.error('TSML UI map:', error);
     };
 
-    loadVectorMap()
-      .then(({ createLayer }) => createLayer(dark, abort.signal))
+    createLayer(dark, abort.signal)
       .then(created => {
         if (abort.signal.aborted) return;
         try {

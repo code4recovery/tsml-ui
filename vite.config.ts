@@ -1,20 +1,10 @@
 /// <reference types="vitest/config" />
 
-import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
-
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import cssInjectedByJsPlugin from 'vite-plugin-css-injected-by-js';
 
-// built first by vite.map.config.ts
-const appMapVersion = createHash('sha256')
-  .update(readFileSync('public/app-map.js'))
-  .digest('hex')
-  .slice(0, 8);
-
 export default defineConfig({
-  define: { __APP_MAP_VERSION__: JSON.stringify(appMapVersion) },
   plugins: [
     react({
       jsxImportSource: '@emotion/react',
@@ -24,8 +14,10 @@ export default defineConfig({
   publicDir: false, // Disable public folder copying to avoid conflicts
   build: {
     minify: 'terser',
+    // some sites don't declare a charset, which would garble MapLibre's worker
+    terserOptions: { format: { ascii_only: true } },
     outDir: 'public',
-    chunkSizeWarningLimit: 700,
+    chunkSizeWarningLimit: 2300,
     emptyOutDir: false, // Don't clear public dir (contains HTML files)
     cssCodeSplit: false,
     rolldownOptions: {
@@ -35,6 +27,8 @@ export default defineConfig({
         codeSplitting: false, // Single file output
         format: 'iife', // Use IIFE to isolate from globals
         name: 'TsmlUI', // Name for the IIFE
+        postBanner:
+          '/*! Includes MapLibre GL JS (BSD-3-Clause), https://github.com/maplibre/maplibre-gl-js/blob/main/LICENSE.txt */',
       },
       checks: {
         // Removes warning that builds take long :) https://rolldown.rs/options/checks#plugintimings
